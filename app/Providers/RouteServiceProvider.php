@@ -17,7 +17,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @var string
      */
-    public const HOME = 'http://localhost:3000';
+    public const HOME = 'http://192.168.1.247:3000';
 
     /**
      * The controller namespace for the application.

@@ -53,6 +53,10 @@ export const thicknesses = [
         name: '0.53mm'
     },
     {
+        id: '0.55mm',
+        name: '0.55mm'
+    },
+    {
         id: '0.6mm',
         name: '0.6mm'
     },
@@ -75,5 +79,14 @@ export const thicknesses = [
     {
         id: '1.8mm',
         name: '1.8mm'
+    },
+    {
+    id: '2.3mm',
+	name: '2.3mm'
+    },
+    {
+        id: '2.4mm',
+        name: '2.4mm'
     }
+
 ]
