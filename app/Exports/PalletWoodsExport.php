@@ -30,7 +30,7 @@ class PalletWoodsExport implements FromCollection, WithHeadings,
 
     private array $totalCells;
 
-    private array $headers;
+    private array $headingRows = [];
 
     /**
      * @param $woodResource
@@ -95,7 +95,7 @@ class PalletWoodsExport implements FromCollection, WithHeadings,
             '(mq)'
         ]);
 
-        return $this->headers;
+        return $this->headingRows;
     }
 
     /**
@@ -104,7 +104,7 @@ class PalletWoodsExport implements FromCollection, WithHeadings,
      */
     public function addHeader(array $columns): static
     {
-        $this->headers[] = $columns;
+        $this->headingRows[] = $columns;
 
         return $this;
     }

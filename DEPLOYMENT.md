@@ -65,3 +65,19 @@ Back up MySQL before deployments that include migrations:
 ```sh
 mysqldump -u root -p woodstock > backup-$(date +%F).sql
 ```
+
+## One-time check: first deploy of the Laravel 13 upgrade
+
+Sanctum used to load its `personal_access_tokens` migration from the package; it now lives in
+`database/migrations`. Before the first Laravel 13 deploy, confirm the existing database has it recorded:
+
+```sh
+mysql -u root -p woodstock -e "SELECT migration FROM migrations WHERE migration LIKE '%personal_access_tokens%';"
+```
+
+It should list `2019_12_14_000001_create_personal_access_tokens_table`. If the table exists but the row
+is missing, insert it so `migrate` does not try to create the table again:
+
+```sh
+mysql -u root -p woodstock -e "INSERT INTO migrations (migration, batch) VALUES ('2019_12_14_000001_create_personal_access_tokens_table', 1);"
+```
