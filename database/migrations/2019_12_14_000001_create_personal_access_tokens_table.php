@@ -11,6 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Databases from before Laravel 13 already have this table (Sanctum created it
+        // from its own package then): keep it, this migration is then only recorded.
+        if (Schema::hasTable('personal_access_tokens')) {
+            return;
+        }
+
         Schema::create('personal_access_tokens', function (Blueprint $table) {
             $table->id();
             $table->morphs('tokenable');

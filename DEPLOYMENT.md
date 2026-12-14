@@ -4,83 +4,85 @@ The app runs in Docker (PHP 8.5 + nginx). MySQL stays on the Ubuntu host.
 The frontend is built inside the image, and **no IP address is baked into the build**:
 the server's address lives only in the server's `.env`, which is read when the container starts.
 
-## What lives where on the server
+## Deploying an update (or the first install)
 
-| Thing | Location | In the image? |
-|---|---|---|
-| Code, `vendor/`, built JS/CSS | Docker image `woodmaster:latest` | yes |
-| Settings (IP, DB password, printer) | `.env` next to `docker-compose.yml` | no (mounted) |
-| Uploads, docs, logs | `storage/` (or `STORAGE_PATH`) | no (mounted) |
-| Database | MySQL on the host | no |
+Three steps. The server needs no internet.
 
-## One-time server setup (needs internet)
+1. **On your Mac** (with internet and Docker running), in the project folder:
+   ```sh
+   docker/package.sh
+   ```
+   This creates one file: `dist/woodmaster-deploy-<date>-<commit>.tar`.
+2. **Copy that file** into the app folder on the server (the folder with `.env`), by scp or USB.
+3. **On the server**, in the app folder:
+   ```sh
+   tar xf woodmaster-deploy-*.tar && ./deploy.sh
+   ```
 
-1. Install Docker Engine + the compose plugin:
+`deploy.sh` stops with a clear message, before changing anything, when something is wrong.
+It then works through these steps:
+1. It checks `.env`: missing values, `localhost` instead of `127.0.0.1`, duplicate lines and Windows line endings.
+2. It checks the database login and that the port is free.
+3. It backs up the database to `backups/` (the last 10 are kept).
+4. It runs the migrations.
+5. It restarts the app so it re-reads `.env`, and checks that the app answers.
+
+After the deploy, delete the copied `.tar` and `woodmaster-image.tar.gz` if you need the disk space.
+
+### Going back
+
+```sh
+./rollback.sh                                       # previous version of the app
+./rollback.sh backups/woodstock-<date>.sql.gz       # ... and the database as it was then
+```
+
+With a backup, everything entered since that backup is lost. It asks you to type YES first.
+
+### First install on a new server (needs internet once)
+
+1. Install Docker and the MySQL client tools (the client tools are used for backups):
    ```sh
    curl -fsSL https://get.docker.com | sudo sh
-   sudo usermod -aG docker $USER   # log out and back in
+   sudo usermod -aG docker $USER      # log out and back in
+   sudo apt install mysql-client
    ```
-2. In the project folder on the server, create `.env` from `.env.example` and fill in:
-   - `APP_KEY`: reuse the key from the old `.env` (keeps existing sessions and encrypted data valid).
-   - `APP_URL`: `http://<server-ip>` (add `:<port>` if `APP_PORT` is not 80).
-   - `APP_PORT`: the port users open. Use `8000` to keep the old bookmarks working.
-   - `DB_*`: the host MySQL credentials. `DB_HOST=127.0.0.1` works because the container uses host networking.
-   - `PRINTER_HOST` / `PRINTER_PORT`.
-3. Stop whatever served the old app on that port (`php artisan serve`, Apache or nginx), or pick another `APP_PORT`.
-4. Existing uploads: the default `STORAGE_PATH` is `./storage`, so if you deploy from the same folder as the old app, the files are already in place. Otherwise set `STORAGE_PATH=/path/to/old/storage` in `.env`.
+2. Create a MySQL user for the app. Don't use root: on Ubuntu it usually can't log in with a password.
+   ```sh
+   sudo mysql -e "CREATE USER 'woodstock'@'localhost' IDENTIFIED BY 'a-password'; GRANT ALL ON woodstock.* TO 'woodstock'@'localhost';"
+   ```
+3. Copy the package into the app folder and unpack it, as in steps 2–3 above. Then `cp .env.example .env`
+   and fill in `.env`; the comments in it explain each setting. The main ones:
+   - `APP_KEY`: copy it from the old app's `.env`, which keeps existing logins and data valid.
+   - `APP_URL=http://<server-ip>:8000` and `APP_PORT=8000`, so old bookmarks keep working.
+   - `DB_HOST=127.0.0.1` (not `localhost`), plus `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD` from step 2.
+   - `PRINTER_*` (see *Label printer* below).
+4. Stop whatever served the old app on that port (`php artisan serve`, Apache or nginx). `deploy.sh` tells you if the port is still in use.
+5. Existing uploads: `storage/` in the app folder is used by default. If they are elsewhere, set `STORAGE_PATH=/path/to/old/storage` in `.env`.
+6. Run `./deploy.sh`.
 
-> When switching an existing checkout to this version, `git pull` deletes the committed
-> `public/js/app.js` and `public/css/app.css`. The old (non-Docker) setup stops working at
-> that moment, so start the containers in the same step.
+You don't need PHP, Composer or Node on the server: everything is in the image.
 
-## Deploying
+### What lives where on the server
 
-### Server online (build on the server)
-```sh
-docker/deploy.sh
-```
-This pulls the code, builds the image, restarts the containers and runs migrations.
-
-### Server offline (build elsewhere, copy the image)
-On a machine with internet and this repo:
-```sh
-docker/export-image.sh            # creates woodmaster.tar.gz (linux/amd64)
-```
-Copy `woodmaster.tar.gz`, `docker-compose.yml` and `docker/deploy.sh` to the server, then run:
-```sh
-docker/deploy.sh woodmaster.tar.gz
-```
+| Thing | Location |
+|---|---|
+| Code, built JS/CSS | Docker image `woodmaster:latest` (`woodmaster:previous` is the last version) |
+| Settings (IP, DB password, printer) | `.env` in the app folder |
+| Uploads, logs | `storage/` (or `STORAGE_PATH`) |
+| Database backups | `backups/` in the app folder |
+| Database | MySQL on the host |
 
 ## Common tasks
 
-| Task | Command |
+| Task | Command (in the app folder) |
 |---|---|
-| Change server IP / port | edit `.env`, then `docker compose up -d --force-recreate` (no rebuild) |
+| Change server IP, port or any `.env` setting | edit `.env`, then `./deploy.sh` (re-reads it, no package needed) |
+| Which version is running | `cat .deployed-version` |
 | Logs | `docker compose logs -f app` and `storage/logs/laravel.log` |
 | Artisan | `docker compose exec app gosu www-data php artisan <command>` |
+| Migration status | `docker compose exec app gosu www-data php artisan migrate:status` |
 | Enable the e-mail queue worker | `docker compose --profile worker up -d` |
 | Stop | `docker compose down` |
-
-Back up MySQL before deployments that include migrations:
-```sh
-mysqldump -u root -p woodstock > backup-$(date +%F).sql
-```
-
-## One-time check: first deploy of the Laravel 13 upgrade
-
-Sanctum used to load its `personal_access_tokens` migration from the package; it now lives in
-`database/migrations`. Before the first Laravel 13 deploy, confirm the existing database has it recorded:
-
-```sh
-mysql -u root -p woodstock -e "SELECT migration FROM migrations WHERE migration LIKE '%personal_access_tokens%';"
-```
-
-It should list `2019_12_14_000001_create_personal_access_tokens_table`. If the table exists but the row
-is missing, insert it so `migrate` does not try to create the table again:
-
-```sh
-mysql -u root -p woodstock -e "INSERT INTO migrations (migration, batch) VALUES ('2019_12_14_000001_create_personal_access_tokens_table', 1);"
-```
 
 ## Local development
 

@@ -29,3 +29,5 @@ storage/framework/sessions/*
 storage/framework/views/*
 storage/framework/laravel-excel
 bootstrap/cache/*.php
+
+dist
