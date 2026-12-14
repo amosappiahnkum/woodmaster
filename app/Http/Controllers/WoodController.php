@@ -44,15 +44,13 @@ class WoodController extends Controller
         DB::beginTransaction();
 
         try {
+            // Lock the log while numbering, so two saves at the same moment (a double
+            // Enter, or two people on one log) cannot get the same wood number.
+            PalletLog::query()->whereKey($request->pallet_log_id)->lockForUpdate()->firstOrFail();
+
             $request['number'] = $this->getNumber($request->pallet_log_id, $request->sub_log);
             $request['user_id'] = Auth::user()->id;
             $request['square_meter'] = $this->getSquareMeter($request->length, $request->width, $request->sheets);
-
-            if ($request->sub_log == '' || $request->sub_log == 'null' || $request->sub_log == null) {
-                return response()->json([
-                    'message' => "Sub log is required"
-                ], 400);
-            }
 
             $wood = Wood::create($request->all());
 
@@ -74,8 +72,9 @@ class WoodController extends Controller
                 ]);
             }
 
-            return (new WoodResource($wood))->additional(['print_error' => $printError]);
+            return $this->woodResponse($wood, $printError);
         } catch (Exception $exception) {
+            DB::rollBack();
             Log::error('Add Wood ', [$exception]);
 
             return response()->json([
@@ -84,6 +83,18 @@ class WoodController extends Controller
         }
     }
 
+
+    /**
+     * The saved record, unwrapped as the screens expect, plus print_error (null when the
+     * label printed). JsonResource::additional() would wrap the record in "data".
+     */
+    private function woodResponse(Wood $wood, ?string $printError): JsonResponse
+    {
+        return response()->json(
+            [...(new WoodResource($wood))->resolve(), 'print_error' => $printError],
+            $wood->wasRecentlyCreated ? 201 : 200
+        );
+    }
 
     /**
      * Print a label after the record is saved. A printer problem must not look like
@@ -250,7 +261,7 @@ class WoodController extends Controller
                 ]);
             }
 
-            return (new WoodResource($wood))->additional(['print_error' => $printError]);
+            return $this->woodResponse($wood, $printError);
         } catch (Exception $exception) {
             Log::error('Update Wood ', [$exception]);
 

@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import PropTypes from 'prop-types'
 import {Button, Card, Checkbox, Col, Form, Input, InputNumber, Row, Space} from 'antd'
 import {connect} from 'react-redux'
@@ -13,7 +13,7 @@ function WoodForm(props) {
     const [loading, setLoading] = useState(false)
     const [printing, setPrinting] = useState(false)
     const [form] = Form.useForm();
-    const {addWood, updateWood, printReport, id, palletNumber, totalWoods} = props
+    const {addWood, updateWood, printReport, id, palletNumber, totalWoods, logId, subLog, logsLoading, onSubLogMissing} = props
     const lengthInputRef = useRef(null)
     const widthInputRef = useRef(null)
     const sheetsInputRef = useRef(null)
@@ -29,6 +29,19 @@ function WoodForm(props) {
     }
 
     const submit = (values) => {
+        // Enter pressed again while the previous record is still saving.
+        if (loading) return
+
+        if (logsLoading || !logId) {
+            TlaError('This pallet has no log selected yet. Choose a log in Pallet Info.')
+            return
+        }
+        if (!subLog.trim()) {
+            onSubLogMissing()
+            TlaError('Enter a sub log in Pallet Info first.')
+            return
+        }
+
         setLoading(true)
         const formData = new FormData();
 
@@ -38,11 +51,9 @@ function WoodForm(props) {
             }
         }
 
-        formData.append('pallet_log_id', localStorage.getItem('palletLogId'));
-        formData.append('sub_log', localStorage.getItem('subLog'));
+        formData.append('pallet_log_id', logId);
+        formData.append('sub_log', subLog.trim());
         (values.id === 0 ? addWood : updateWood)(formData).then((res) => {
-            const squareMeter = localStorage.getItem('totalSquareMeter') ?? 0
-            localStorage.setItem('totalSquareMeter', parseFloat(squareMeter) + res.data.square_meter)
             setLoading(false)
             lengthInputRef.current.focus({cursor: 'all'})
             if (res.data.print_error) {
@@ -52,7 +63,7 @@ function WoodForm(props) {
             }
         }).catch((error) => {
             setLoading(false)
-            TlaError(error.response.data.message)
+            TlaError(error.response?.data?.message ?? 'Record not saved')
         });
     };
 
@@ -92,6 +103,10 @@ function WoodForm(props) {
                                        {
                                            required: true,
                                            message: 'Required'
+                                       },
+                                       {
+                                           pattern: /^\s*\d+(\.\d+)?\s*$/,
+                                           message: 'Enter a number'
                                        }
                                    ]}>
                             <Input onPressEnter={(e) => {
@@ -163,7 +178,11 @@ WoodForm.propTypes = {
     totalWoods: PropTypes.number.isRequired,
     palletNumber: PropTypes.any.isRequired,
     printReport: PropTypes.func.isRequired,
-    updateWood: PropTypes.func.isRequired
+    updateWood: PropTypes.func.isRequired,
+    logId: PropTypes.number,
+    subLog: PropTypes.string.isRequired,
+    logsLoading: PropTypes.bool,
+    onSubLogMissing: PropTypes.func.isRequired,
 }
 
 const mapStateToProps = (state) => ({

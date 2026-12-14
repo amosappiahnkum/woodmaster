@@ -28,7 +28,6 @@ function PalletForm(props) {
 
     const onFinish = (values) => {
         (values.id === 0 ? addPallet : updatePallet)(values).then((res) => {
-            values.id !== 0 && localStorage.setItem('palletLogId', res.data.id)
             setLoading(false)
             TlaSuccess();
             navigate(`/app/pallets/${res.data.id}/details`)

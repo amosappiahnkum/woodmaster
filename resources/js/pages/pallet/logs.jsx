@@ -1,21 +1,16 @@
-import React, {useEffect, useState} from 'react'
 import PropTypes from 'prop-types'
 import {connect} from "react-redux";
-import {handleDeletePalletLog, handleGetPalletLogs} from "../../actions/pallet/Action";
-import {useParams} from "react-router";
+import {handleDeletePalletLog} from "../../actions/pallet/Action";
 import {Spin} from "antd";
-import {TlaSuccess} from "../../utils/messages";
+import {TlaError, TlaSuccess} from "../../utils/messages";
 import TlaConfirm from "../../commons/TlaConfirm";
 
+/**
+ * The pallet's logs, with delete. The pallet page loads the list and refreshes
+ * itself after a delete (see pallet-detail.jsx).
+ */
 function Logs(props) {
-    const {getPalletLogs, palletLogs, deletePalletLog} = props
-    const [loading, setLoading] = useState(true)
-    const {id} = useParams()
-
-    useEffect(() => {
-        setLoading(true)
-        getPalletLogs(id).then(() => setLoading(false))
-    }, [localStorage.getItem('palletLogId')])
+    const {palletLogs, loading, deletePalletLog, onDeleted} = props
 
     return (
         <div className={'mb-2 overflow-auto max-h-[400px]'}>
@@ -27,13 +22,15 @@ function Logs(props) {
                             palletLogs.map(({id, pallet_id, log_number}) => (
                                 <div key={id} className={'flex justify-between items-center border-b pb-2'}>
                                     {log_number}
-                                    <TlaConfirm title={'Log'}
+                                    <TlaConfirm title={`log ${log_number} and all its wood records`}
                                                 callBack={() => deletePalletLog({
                                                     palletId: pallet_id,
                                                     logNumber: log_number
                                                 }).then(() => {
                                                     TlaSuccess("Log Deleted")
-                                                    window.location.reload()
+                                                    return onDeleted()
+                                                }).catch((error) => {
+                                                    TlaError(error.response?.data?.message ?? 'Log not deleted')
                                                 })}/>
                                 </div>
                             ))
@@ -46,18 +43,14 @@ function Logs(props) {
 }
 
 Logs.propTypes = {
-    palletLogs: PropTypes.array,
-    getPalletLogs: PropTypes.func,
+    palletLogs: PropTypes.array.isRequired,
+    loading: PropTypes.bool,
     deletePalletLog: PropTypes.func,
+    onDeleted: PropTypes.func.isRequired,
 }
 
-const mapStateToProps = (state) => ({
-    palletLogs: state.palletReducer.palletLogs
-})
-
 const mapDispatchToProps = (dispatch) => ({
-    getPalletLogs: (id) => dispatch(handleGetPalletLogs(id)),
     deletePalletLog: (data) => dispatch(handleDeletePalletLog(data)),
 })
 
-export default connect(mapStateToProps, mapDispatchToProps)(Logs)
+export default connect(null, mapDispatchToProps)(Logs)

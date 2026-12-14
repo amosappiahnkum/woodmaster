@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreWoodRequest extends FormRequest
 {
@@ -24,8 +25,21 @@ class StoreWoodRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pallet_log_id' => 'required',
-            'sub_log' => 'required'
+            // The log must still exist (not deleted in another tab meanwhile).
+            'pallet_log_id' => ['required', 'integer', Rule::exists('pallet_logs', 'id')->whereNull('deleted_at')],
+            'sub_log' => ['required', 'string', 'not_in:null,undefined'],
+            'length' => ['required', 'numeric', 'gt:0'],
+            'width' => ['required', 'numeric', 'gt:0'],
+            'sheets' => ['required', 'numeric', 'gt:0'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'pallet_log_id.exists' => 'The selected log no longer exists. Reload the pallet and choose a log.',
+            'sub_log.required' => 'Sub log is required',
+            'sub_log.not_in' => 'Sub log is required',
         ];
     }
 }
