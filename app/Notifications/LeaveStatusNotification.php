@@ -52,7 +52,7 @@ class LeaveStatusNotification extends Notification implements ShouldQueue
             ->subject('Leave Request '. $status)
             ->line('Your leave request was '. $status .' by '. $this->data['supervisor'])
             ->line('on '. Carbon::parse($this->data['date'])->format('D, M d Y') . $this->data['hasPendingText'] ?? $pendingText)
-            ->action('Review Request', env('FRONTEND_URL'));
+            ->action('Review Request', config('app.frontend_url'));
     }
 
     /**

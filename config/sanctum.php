@@ -15,7 +15,12 @@ return [
 
     'stateful' => explode(',', env(
         'SANCTUM_STATEFUL_DOMAINS',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1,'.parse_url(env('APP_URL'), PHP_URL_HOST)
+        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1,'
+            // APP_URL's host, plus host:port when APP_URL has a port (e.g. 192.168.1.10:8000).
+            .parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)
+            .(parse_url(env('APP_URL', 'http://localhost'), PHP_URL_PORT)
+                ? ','.parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST).':'.parse_url(env('APP_URL', 'http://localhost'), PHP_URL_PORT)
+                : '')
     )),
 
     /*

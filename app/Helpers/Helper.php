@@ -13,7 +13,7 @@ class Helper
     public static function saveImage($model, $file, $directory): void
     {
         $image_name = uniqid() . '.' . $file->getClientOriginalExtension();
-        $file->storeAs(env('APP_PHOTO_PATH') . '/' . $directory . '/', $image_name);
+        $file->storeAs(config('app.photo_path') . '/' . $directory . '/', $image_name);
         $model->photo()->updateOrCreate(['photoable_id' => $model->id], [
             'file_name' => $image_name
         ]);

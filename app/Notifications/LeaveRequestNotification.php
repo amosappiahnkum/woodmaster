@@ -49,7 +49,7 @@ class LeaveRequestNotification extends Notification implements ShouldQueue
             ->greeting('Dear ' . $this->data['supervisor'] . '!')
             ->line($this->data['employee'] . ' ' . ' has requested ' . $this->data['daysRequested'] . ' day(s) off,')
             ->line('Starting from ' . $this->data['startDate'] . ' and will resume on ' . $this->data['endDate'])
-            ->action('Review Request', env('FRONTEND_URL'));
+            ->action('Review Request', config('app.frontend_url'));
     }
 
     /**

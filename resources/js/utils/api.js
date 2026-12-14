@@ -2,7 +2,7 @@ import axios from 'axios'
 
 export default function api () {
   const makeRequest = axios.create({
-    baseURL: process.env.MIX_REACT_APP_API_PATH,
+    baseURL: '/api',
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json'

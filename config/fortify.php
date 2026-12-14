@@ -132,7 +132,8 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Self-registration is disabled: accounts are created by admins.
+        // Features::registration(),
         Features::resetPasswords(),
         // Features::emailVerification(),
         Features::updateProfileInformation(),

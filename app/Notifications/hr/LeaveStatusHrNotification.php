@@ -50,7 +50,7 @@ class LeaveStatusHrNotification extends Notification implements ShouldQueue
             ->subject('Leave Request Notification')
             ->line($this->data['supervisor']. ' '. $status . ' a leave request for '. $this->data['employee'].' on '.
                 Carbon::parse($this->data['date'])->format('D, M d Y') .' and it\'s pending approval.')
-            ->action('Review Request', env('FRONTEND_URL'));
+            ->action('Review Request', config('app.frontend_url'));
     }
 
     /**

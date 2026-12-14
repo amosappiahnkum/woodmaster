@@ -35,4 +35,10 @@ return [
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('APP_URL') . '/auth/google/callback',
     ],
+
+    // Zebra (ZPL) barcode printer reached over raw TCP.
+    'printer' => [
+        'host' => env('PRINTER_HOST'),
+        'port' => (int) env('PRINTER_PORT', 9100),
+    ],
 ];

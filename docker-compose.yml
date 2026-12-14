@@ -1,0 +1,41 @@
+# Production stack for the Ubuntu LAN server.
+#
+# - MySQL stays on the host. Containers use host networking, so DB_HOST=127.0.0.1
+#   in .env reaches it and MySQL's bind-address does not need to change.
+# - Host networking also means nginx listens directly on APP_PORT on the server,
+#   and the barcode printer (PRINTER_HOST) is reached exactly as the host reaches it.
+# - .env and storage/ live on the server, outside the image. Changing the IP is:
+#   edit .env, then `docker compose up -d --force-recreate`. No rebuild.
+#
+# See DEPLOYMENT.md.
+
+name: woodmaster
+
+x-app: &app
+  image: woodmaster:latest
+  network_mode: host
+  restart: unless-stopped
+  volumes:
+    - ./.env:/var/www/html/.env:ro
+    - ${STORAGE_PATH:-./storage}:/var/www/html/storage
+
+services:
+  app:
+    <<: *app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      CONTAINER_ROLE: app
+      APP_PORT: ${APP_PORT:-80}
+
+  # Queue worker for e-mail jobs (QUEUE_CONNECTION=database). Off by default;
+  # enable with: docker compose --profile worker up -d
+  queue:
+    <<: *app
+    profiles: ["worker"]
+    pull_policy: never
+    depends_on: [app]
+    environment:
+      CONTAINER_ROLE: queue
+    command: ["gosu", "www-data", "php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]

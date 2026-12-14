@@ -65,10 +65,12 @@ $printContent = "^XA
 */
   $printContent = trim($printContent);
 
-        if (!empty( env('PRINTER_HOST')) && !empty($printContent)) {
-            ZplPrinter::printer( env('PRINTER_HOST'))->send($printContent);
-        }else {
-            Log::info(  env('PRINTER_HOST'));
+        $printerHost = config('services.printer.host');
+
+        if (!empty($printerHost) && !empty($printContent)) {
+            ZplPrinter::printer($printerHost, config('services.printer.port'))->send($printContent);
+        } else {
+            Log::warning('Barcode not printed: printer host or content missing.', ['printer_host' => $printerHost]);
         }
     }
 }

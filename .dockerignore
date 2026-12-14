@@ -1,0 +1,30 @@
+.git
+.idea
+.vscode
+node_modules
+vendor
+.env
+.env.*
+!.env.example
+*.tar.gz
+
+docker-compose*.yml
+DEPLOYMENT.md
+
+# Built inside the image
+public/js
+public/css/app.css
+public/mix-manifest.json
+public/*.js
+public/*.js.LICENSE.txt
+public/hot
+public/storage
+
+# Runtime data: storage/ is mounted from the server at run time
+storage/logs/*
+storage/app/public/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/laravel-excel
+bootstrap/cache/*.php

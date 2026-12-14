@@ -54,6 +54,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Link used in e-mails that point users back to the app.
+    'frontend_url' => env('FRONTEND_URL', env('APP_URL', 'http://localhost')),
+
+    // Directory (on the default disk) where uploaded photos are stored.
+    'photo_path' => env('APP_PHOTO_PATH', ''),
+
     'asset_url' => env('ASSET_URL', null),
 
     /*
