@@ -1,19 +1,18 @@
 # syntax=docker/dockerfile:1
 
 ############################################
-# 1) Frontend assets (Laravel Mix / webpack)
+# 1) Frontend assets (Vite) -> public/build
 ############################################
-FROM node:20-trixie-slim AS assets
+FROM node:24-trixie-slim AS assets
 WORKDIR /app
 
-COPY package.json package-lock.json .npmrc ./
+COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --no-audit --no-fund --loglevel=error
 
-COPY webpack.mix.js tailwind.config.js postcss.config.js ./
+COPY vite.config.mjs tailwind.config.js postcss.config.js ./
 COPY resources ./resources
-COPY public ./public
-RUN NODE_OPTIONS=--max-old-space-size=4096 npm run production
+RUN npm run build
 
 ############################################
 # 2) PHP runtime: php-fpm + nginx in one image
@@ -45,7 +44,7 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --no-progress
 
 COPY . .
-COPY --from=assets /app/public ./public
+COPY --from=assets /app/public/build ./public/build
 
 RUN composer dump-autoload --optimize --no-dev \
     && php artisan package:discover --ansi \

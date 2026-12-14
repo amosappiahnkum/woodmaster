@@ -12,6 +12,7 @@ docker-compose*.yml
 DEPLOYMENT.md
 
 # Built inside the image
+public/build
 public/js
 public/css/app.css
 public/mix-manifest.json

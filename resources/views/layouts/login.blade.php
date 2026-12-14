@@ -9,14 +9,11 @@
 
     <title>{{ config('app.name', 'Human Resource Management System') }}</title>
 
-    <!-- Scripts -->
-    <script src="{{ asset('js/app.js') }}" defer></script>
-
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
     <!-- Styles -->
-    <link href="{{ asset('css/app.css') }}" rel="stylesheet">
+    @vite(['resources/sass/app.scss', 'resources/css/app.css'])
     <style>
         button{
             border-radius: 10px !important;
@@ -98,5 +95,11 @@
         </div>
     </main>
 </div>
+<script>
+    // Close buttons on error alerts (replaces Bootstrap's jQuery alert plugin).
+    document.querySelectorAll('[data-dismiss="alert"]').forEach(function (button) {
+        button.addEventListener('click', function () { button.closest('.alert').remove(); });
+    });
+</script>
 </body>
 </html>

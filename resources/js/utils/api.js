@@ -3,9 +3,10 @@ import axios from 'axios'
 export default function api () {
   const makeRequest = axios.create({
     baseURL: '/api',
+    // No fixed Content-Type: axios sends JSON for objects and multipart for FormData.
+    // (axios 1.x would otherwise turn FormData into JSON and drop file uploads.)
     headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json'
+      Accept: 'application/json'
     }
   })
 

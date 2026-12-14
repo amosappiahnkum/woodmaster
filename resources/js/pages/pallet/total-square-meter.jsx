@@ -10,7 +10,7 @@ function TotalSquareMeter(props) {
         <Space>
             <p><span className={'font-bold'}>Total Bundle:</span> {pallet?.wood_count}</p> |
             <p><span className={'font-bold'}>Total Sheets:</span> {pallet?.total_sheets}</p> |
-            <p><span className={'font-bold'}>Square Meter:</span> {pallet?.square_meter.toFixed(2)}</p>
+            <p><span className={'font-bold'}>Square Meter:</span> {Number(pallet?.square_meter ?? 0).toFixed(2)}</p>
         </Space>
     )
 }

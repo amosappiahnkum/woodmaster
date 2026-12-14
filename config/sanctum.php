@@ -1,5 +1,7 @@
 <?php
 
+use Laravel\Sanctum\Sanctum;
+
 return [
 
     /*
@@ -13,14 +15,17 @@ return [
     |
     */
 
+    // The SPA is always served by this app, so the host the request came in on is
+    // trusted (Sanctum::currentRequestHost). Users can then reach the server by any
+    // IP or name without editing this list; APP_URL's host:port is included too.
     'stateful' => explode(',', env(
         'SANCTUM_STATEFUL_DOMAINS',
-        'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1,'
-            // APP_URL's host, plus host:port when APP_URL has a port (e.g. 192.168.1.10:8000).
-            .parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)
-            .(parse_url(env('APP_URL', 'http://localhost'), PHP_URL_PORT)
-                ? ','.parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST).':'.parse_url(env('APP_URL', 'http://localhost'), PHP_URL_PORT)
-                : '')
+        sprintf(
+            '%s%s%s',
+            'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
+            Sanctum::currentApplicationUrlWithPort(),
+            Sanctum::currentRequestHost(),
+        )
     )),
 
     /*

@@ -3,7 +3,6 @@ import PropTypes from 'prop-types'
 import {Card, Table} from 'antd'
 import {connect} from 'react-redux'
 import TlaPagination from "./TlaPagination";
-import ViewAllWrapper from "../view-all-wrapper";
 
 function TlaTableWrapper({
                              meta,
@@ -54,9 +53,8 @@ function TlaTableWrapper({
                                 return <>{`${number++}.`}</>
                             }}/>
                     }
-                    <ViewAllWrapper loading={false} noData={data.length === 0}>
-                        {children}
-                    </ViewAllWrapper>
+                    {/* Columns must be direct children: antd treats any wrapper as a column group. */}
+                    {children}
                 </Table>
             </TlaPagination>
         </Card>

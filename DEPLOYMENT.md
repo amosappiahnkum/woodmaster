@@ -81,3 +81,14 @@ is missing, insert it so `migrate` does not try to create the table again:
 ```sh
 mysql -u root -p woodstock -e "INSERT INTO migrations (migration, batch) VALUES ('2019_12_14_000001_create_personal_access_tokens_table', 1);"
 ```
+
+## Local development
+
+Frontend assets are built with Vite (Node 22.12+ / 24 LTS):
+
+```sh
+npm install
+npm run dev     # dev server with hot reload (keep running while using the app)
+npm run build   # production build into public/build (the Docker image does this itself)
+npm run lint
+```

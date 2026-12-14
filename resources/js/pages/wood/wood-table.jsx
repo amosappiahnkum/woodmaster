@@ -64,7 +64,7 @@ function WoodTable(props) {
                         </TlaAddNew>
                     </Space>
                 }>
-                <Column className={'hidden'} title="id" dataIndex={'id'}/>
+                <Column hidden title="id" dataIndex={'id'}/>
                 <Column title="number" dataIndex={'number'}/>
                 <Column title="log" dataIndex={'log'}/>
                 <Column title="sub log" dataIndex={'sub_log'}/>

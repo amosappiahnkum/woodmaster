@@ -23,7 +23,7 @@ function PalletDetail(props) {
                 </div>
             </div>
             <Divider className={'!m-1'}/>
-            <Descriptions layout='vertical' size={'small'} column={{sm: 1}}>
+            <Descriptions layout='vertical' size={'small'} column={1}>
                 <Descriptions.Item label="PALLET #">{pallet?.pallet_number}</Descriptions.Item>
                 <Descriptions.Item label="THICKNESS">{pallet?.thickness}</Descriptions.Item>
                 <Descriptions.Item label="QUALITY">{pallet?.quality}</Descriptions.Item>
