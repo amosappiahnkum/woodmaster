@@ -15,11 +15,11 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::updateOrcreate(['username' => 'israelnkum'], [
+        User::updateOrcreate(['username' => 'israelnkum'], [
             'name' => 'Amos Nkum',
             'username' => 'israelnkum',
-            'email' => 'israelnkum@gmail.com',
-            'password' => Hash::make(1),
+            'email' => 'admin@admin',
+            'password' => Hash::make('p@ssw0rd'),
             'phone_number' => '0249051415'
         ]);
     }
