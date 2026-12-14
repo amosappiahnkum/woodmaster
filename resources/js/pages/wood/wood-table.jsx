@@ -20,14 +20,17 @@ function WoodTable(props) {
     const {wood, getWood, loadWood, deleteWood, filter, printBarCode, displayAllNode} = props
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const {id} = useParams()
+    // The all-wood page has no pallet: hide what works on one pallet (its logs,
+    // moving, its totals).
+    const onPallet = Boolean(id)
     return (
         <div className={'pb-10'}>
             <TlaTableWrapper
-                filterExtra={
+                filterExtra={onPallet ?
                     <>
                         <FilterWoods/>
                         {displayAllNode}
-                    </>
+                    </> : undefined
                 }
                 hasSelection
                 filterObj={id ? {...filter, palletId: id} : {}}
@@ -38,13 +41,15 @@ function WoodTable(props) {
                 rowSelectionActions={
                     selectedRowKeys.length > 0 ?
                         <Space>
-                            <TlaAddNew data={{sub_logs: selectedRowKeys, pallet_id: id}}
-                                       link={`/app/pallet/${id}/woods/edit-log`}>
-                                <Button>Edit Log N<u>o</u></Button>
-                            </TlaAddNew>
-                            <TlaAddNew data={{sub_logs: selectedRowKeys}} link={`/app/pallet/${id}/woods/move`}>
-                                <Button>Move</Button>
-                            </TlaAddNew>
+                            {onPallet && <>
+                                <TlaAddNew data={{sub_logs: selectedRowKeys, pallet_id: id}}
+                                           link={`/app/pallet/${id}/woods/edit-log`}>
+                                    <Button>Edit Log N<u>o</u></Button>
+                                </TlaAddNew>
+                                <TlaAddNew data={{sub_logs: selectedRowKeys}} link={`/app/pallet/${id}/woods/move`}>
+                                    <Button>Move</Button>
+                                </TlaAddNew>
+                            </>}
                             <TlaConfirm title={'Wood(s)'} btnText={'Delete'}
                                         callBack={() => {
                                             deleteWood(selectedRowKeys)
@@ -56,7 +61,7 @@ function WoodTable(props) {
                                         showIcon={false}/>
                         </Space> : <></>
                 }
-                extra={
+                extra={onPallet &&
                     <Space>
                         <TotalSquareMeter/>
                         <TlaAddNew data={{sub_logs: []}} link={`/app/pallet/${id}/woods/move`}>
