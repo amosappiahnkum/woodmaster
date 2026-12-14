@@ -1,73 +1,22 @@
+/*
+ * Same order as with Tailwind 3 + Bootstrap 4, and unlayered like their CSS was, so
+ * antd, the app's CSS and Tailwind keep competing by specificity and source order:
+ * antd's styles (injected at the top of <head>), antd's reset, the app's CSS,
+ * Tailwind 3's reset, component styles, utilities, then the antd tweaks.
+ * (In cascade layers, antd's styles would override every Tailwind class, or the reverse.)
+ *
+ * tla-modal.css keeps its own "@layer component", which gives it the lowest priority,
+ * as it always had.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "antd/dist/reset.css";
+@import "./bootstrap-compat.css";
+@import "./app-voting.css";
 @import "../js/assets/css/tla-modal.css";
-@import "../js/assets/css/tla-pagination.css";
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "./preflight-v3.css";
+@import "./components.css";
+@import "tailwindcss/utilities.css";
+@import "./overrides.css";
 
-@layer components {
-    button,
-    .btn {
-        @apply !flex !items-center !justify-center;
-    }
-
-    /* Small text for buttons, but leave antd's large buttons at their own size. */
-    button:not(.ant-btn-lg),
-    .btn:not(.ant-btn-lg) {
-        @apply text-sm;
-    }
-
-    .ant-btn-primary,
-    .btn-primary,
-    .tla-btn-primary {
-        @apply bg-primary-700 text-white;
-    }
-
-    .btn-success {
-        @apply bg-success-700 text-white;
-    }
-
-    .btn-success:hover {
-        @apply !border-success-700 !ring-success-700;
-    }
-
-    .btn-danger {
-        @apply bg-red-700 text-white;
-    }
-
-    .btn-danger:hover {
-        @apply !border-red-700 !ring-red-700;
-    }
-
-    .btn-danger:hover, .btn-success:hover, .btn-primary:hover {
-        @apply !text-white;
-    }
-
-    .nav-item {
-        @apply uppercase !text-[10px];
-    }
-}
-
-.ant-popconfirm-buttons {
-    @apply !flex !justify-end;
-}
-
-.ant-dropdown-menu-dark, .ant-dropdown-menu-dark .ant-dropdown-menu {
-    background: white !important;
-}
-
-.ant-picker-header-view {
-    display: flex !important;
-    justify-content: center !important;
-}
-
-.slick-next:before {
-    content: url("/images/arrow-right.svg") !important;
-}
-
-.slick-prev:before {
-    content: url("/images/arrow-left.svg") !important;
-}
-
-:where(.css-dev-only-do-not-override-mxhywb)[class^="ant-input"], :where(.css-dev-only-do-not-override-mxhywb)[class*=" ant-input"] {
-    @apply !w-full;
-}
+/* Colours and breakpoints (primary-700 etc.) still come from the JS config. */
+@config "../../tailwind.config.js";

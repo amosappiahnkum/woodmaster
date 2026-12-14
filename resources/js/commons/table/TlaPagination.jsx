@@ -1,7 +1,5 @@
-import React from 'react'
 import PropTypes from 'prop-types'
-import Pagination from 'react-js-pagination'
-import {Typography} from 'antd'
+import {Pagination, Typography} from 'antd'
 import {FiArrowLeft, FiArrowRight} from 'react-icons/fi'
 import { withDefaults } from '../../utils/index'
 
@@ -11,18 +9,17 @@ function TlaPagination(props) {
 
     const PaginationC = () => (
         <Pagination
-            activePage={meta.current_page}
-            itemsCountPerPage={meta.per_page}
-            totalItemsCount={meta.total || 0}
-            onChange={loadData}
-            pageRangeDisplayed={8}
-            itemClass="page-item"
-            linkClass="page-link"
-            firstPageText="First"
-            lastPageText="Last"
-            hideFirstLastPages={true}
-            nextPageText={<FiArrowRight/>}
-            prevPageText={<FiArrowLeft/>}
+            current={meta.current_page}
+            pageSize={meta.per_page}
+            total={meta.total || 0}
+            onChange={(page) => loadData(page)}
+            showSizeChanger={false}
+            showLessItems={false}
+            itemRender={(page, type, original) => {
+                if (type === 'prev') return <FiArrowLeft className={'mx-auto h-full'}/>
+                if (type === 'next') return <FiArrowRight className={'mx-auto h-full'}/>
+                return original
+            }}
         />
     )
     return (

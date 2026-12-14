@@ -4,30 +4,16 @@
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
 
-        <div class="form-group row">
-            <div class="col-md-12 text-left">
-                <label for="email">{{ __('E-Mail Address') }}</label>
-                <input placeholder="Enter your email address" id="email" type="email"
-                       style="border-radius: 10px !important;"
-                       class="form-control form-control-lg @error('email') is-invalid @enderror"
-                       name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
-            </div>
+        <div class="mb-4 text-left">
+            <label for="email">{{ __('E-Mail Address') }}</label>
+            <input placeholder="Enter your email address" id="email" type="email" class="auth-input"
+                   name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
         </div>
 
-        <div class="form-group row mb-2">
-            <div class="col-md-12">
-                <button type="submit" class="btn btn-primary btn-lg btn-block">
-                    {{ __('Send Password Reset Link') }}
-                </button>
-            </div>
-        </div>
+        <button type="submit" class="auth-button btn btn-primary mb-2 w-full px-4 py-2">
+            {{ __('Send Password Reset Link') }}
+        </button>
 
-        <div class="col-md-12 text-center">
-            @if (Route::has('password.request'))
-                <a class="" href="/">
-                    {{ __('Login Here') }}
-                </a>
-            @endif
-        </div>
+        <a href="/">{{ __('Login Here') }}</a>
     </form>
 @endsection

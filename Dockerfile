@@ -10,7 +10,7 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --no-audit --no-fund --loglevel=error
 
-COPY vite.config.mjs tailwind.config.js postcss.config.js ./
+COPY vite.config.mjs tailwind.config.js ./
 COPY resources ./resources
 RUN npm run build
 

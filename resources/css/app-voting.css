@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins');
+/* Poppins is not bundled: the offline server shows the fallback font, as before. */
 :root {
     --Popins: Poppins, sans-serif;
     --Blue-400: #53B1FD;
@@ -136,7 +136,7 @@ html, body {
     margin-top: 15px;
 }
 .sideProfileText {
-    // color: #ffffff !important;
+    /* color: #ffffff !important; */
     font-size: 12px !important;
     font-weight: normal !important;
     line-height: 0 !important;
@@ -147,7 +147,7 @@ html, body {
 }
 .dashIcon {
     font-size: 30px !important;
-    //color: #fff !important;
+    /* color: #fff !important; */
 }
 .text-primary {
     color: #1a337e !important;

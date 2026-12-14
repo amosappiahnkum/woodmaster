@@ -1,0 +1,41 @@
+/* App component styles (were Tailwind 3's components layer). */
+button,
+.btn {
+    @apply flex! items-center! justify-center!;
+}
+
+/* Small text for buttons, but leave antd's large buttons at their own size. */
+button:not(.ant-btn-lg),
+.btn:not(.ant-btn-lg) {
+    @apply text-sm;
+}
+
+.ant-btn-primary,
+.btn-primary,
+.tla-btn-primary {
+    @apply bg-primary-700 text-white;
+}
+
+.btn-success {
+    @apply bg-success-700 text-white;
+}
+
+.btn-success:hover {
+    @apply border-success-700! ring-success-700!;
+}
+
+.btn-danger {
+    @apply bg-red-700 text-white;
+}
+
+.btn-danger:hover {
+    @apply border-red-700! ring-red-700!;
+}
+
+.btn-danger:hover, .btn-success:hover, .btn-primary:hover {
+    @apply text-white!;
+}
+
+.nav-item {
+    @apply uppercase text-[10px]!;
+}

@@ -31,7 +31,7 @@ function EditWoodLogForm(props) {
             onSubmit={editLog}
             formTitle={`Edit Log Number`}>
             <Row gutter={10}>
-                <Col span={24} className={'mb-3'}>
+                <Col span={24} className={'mb-4'}>
                     <Form.Item name="create_new" valuePropName="checked" noStyle>
                         <Checkbox onChange={() => setCreateNew(!createNew)}>Create New</Checkbox>
                     </Form.Item>

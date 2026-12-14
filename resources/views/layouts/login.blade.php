@@ -7,98 +7,82 @@
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Human Resource Management System') }}</title>
+    <title>{{ config('app.name', 'WoodMaster') }}</title>
 
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.gstatic.com">
-    <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'>
-    <!-- Styles -->
-    @vite(['resources/sass/app.scss', 'resources/css/app.css'])
+    @vite(['resources/css/app.css'])
+    <link href="{{ asset('css/fontawesome.min.css') }}" rel="stylesheet">
     <style>
-        button{
+        /* Shared look of the login forms (formerly Bootstrap form-control-lg / btn-lg). */
+        .auth-input {
+            display: block;
+            width: 100%;
+            height: calc(1.5em + 1rem + 2px);
+            padding: 0.5rem 1rem;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #495057;
+            background: none;
+            border: 1px solid #ced4da;
+            border-radius: 10px !important;
+        }
+        .auth-input:focus { outline: 0; box-shadow: none; border-color: #80bdff; }
+        .auth-input::placeholder { color: #6c757d; }
+        .auth-input-group .auth-input { margin-left: -1px; border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+        .auth-addon {
+            display: flex;
+            align-items: center;
+            flex: none;
+            width: 45px;
+            padding-left: 0.75rem;
+            color: #3490dc;
+            font-size: 15px;
+            border: 1px solid #ced4da;
+            border-right: 0;
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+        }
+        .auth-button {
             border-radius: 10px !important;
             border: none !important;
         }
-
-        input{
-            border-top-left-radius: 0 !important;
-            border-bottom-left-radius: 0 !important;
-            background: none !important;
-            font-size: 15px !important;
-        }
-
-        input:hover,
-        input:active,
-        input:focus
-        {
-            box-shadow: none !important;
-            outline: 0 !important;
-            background: none !important;
-        }
-        ::placeholder {
-            font-family: Montserrat, sans-serif !important;
-        }
-        .login-body {
-            border-radius: 10px;
-        }
-        .addon {
-            color: #3490dc !important;
-            background: transparent;
-            font-size: 15px !important;
-            text-align: center !important;
-            width: 45px !important;
-            border-top-left-radius: 10px !important;
-            border-bottom-left-radius: 10px !important;
-
-        }
     </style>
-    <link href="{{ asset('css/fontawesome.min.css') }}" rel="stylesheet">
-
 </head>
-<body style="background: #ffffff">
-<div style="background-image: url({{asset('/images/login.jpg')}}); background-size: cover; background-position: center center">
-    <main class="">
-        <div class="container-fluid">
-            <div class="row justify-content-center align-items-center " style="height: 100vh">
-                <div class="text-center position-absolute" style="top: 20px;">
-                    @if(count($errors) > 0)
-                        @foreach( $errors->all() as $message )
-                            <div class="alert bg-danger text-white alert-dismissible">
-                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-                                    <span aria-hidden="true">&times;</span>
-                                </button>
-                                <span>{{ $message }}</span>
-                            </div>
-                        @endforeach
-                    @endif
+<body class="bg-white">
+<div class="bg-cover bg-center" style="background-image: url({{ asset('/images/login.jpg') }})">
+    <main class="relative flex min-h-screen items-center justify-center">
+        <div class="absolute top-5 left-1/2 w-full max-w-xl -translate-x-1/2 px-4 text-center">
+            @foreach ($errors->all() as $message)
+                <div class="auth-alert relative mb-4 rounded bg-[#e3342f] px-5 py-3 pr-12 text-white" role="alert">
+                    <button type="button" class="absolute top-0 right-0 px-5 py-3 text-xl leading-none text-white opacity-75 hover:opacity-100"
+                            data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <span>{{ $message }}</span>
+                </div>
+            @endforeach
 
-                    @if (session('status'))
-                        <div class="alert alert-success" role="alert">
-                            {{ session('status') }}
-                        </div>
-                    @endif
+            @if (session('status'))
+                <div class="mb-4 rounded border border-[#c6efd8] bg-[#d7f3e3] px-5 py-3 text-[#1d643b]" role="alert">
+                    {{ session('status') }}
                 </div>
-                <div class="col-md-4 text-center">
-                    <div class="card login-body p-4 shadow-sm border-0">
-                        <img class="mx-auto" height="auto"  width="200" alt="logo" src="{{asset('images/logo.png')}}"/>
-                        <div>
-                            <div class="card-body">
-                                @yield('content')
-                            </div>
-                            <div class="text-center">
-                                <p>WoodMaster &copy; {{date('Y')}} - Powered by TechLineAfrica</p>
-                            </div>
-                        </div>
-                    </div>
+            @endif
+        </div>
+
+        <div class="w-full px-[15px] text-center md:w-1/3">
+            <div class="rounded-[10px] bg-white p-6 shadow-[0_.125rem_.25rem_rgba(0,0,0,.075)]">
+                <img class="mx-auto" width="200" alt="logo" src="{{ asset('images/logo.png') }}"/>
+                <div class="p-5">
+                    @yield('content')
                 </div>
+                <p>WoodMaster &copy; {{ date('Y') }} - Powered by TechLineAfrica</p>
             </div>
         </div>
     </main>
 </div>
 <script>
-    // Close buttons on error alerts (replaces Bootstrap's jQuery alert plugin).
+    // Close buttons on error messages.
     document.querySelectorAll('[data-dismiss="alert"]').forEach(function (button) {
-        button.addEventListener('click', function () { button.closest('.alert').remove(); });
+        button.addEventListener('click', function () { button.closest('.auth-alert').remove(); });
     });
 </script>
 </body>
