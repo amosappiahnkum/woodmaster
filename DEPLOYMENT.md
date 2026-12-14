@@ -92,3 +92,76 @@ npm run dev     # dev server with hot reload (keep running while using the app)
 npm run build   # production build into public/build (the Docker image does this itself)
 npm run lint
 ```
+
+## Label printer (TSC TTP-2410M Pro)
+
+The app sends labels in **TSPL**, the printer's own language, over the network (port 9100).
+`printer:calibrate` stores the label size, gap and position from `.env` in the printer and
+calibrates its gap sensor; print jobs then carry only the label content. (Sending the size
+and gap with every label made the printer lose the gap and report a paper jam.)
+
+**After changing any `PRINTER_*` setting, restart the app and run `printer:calibrate` again.**
+
+**Daily use:** after loading a new roll, clearing a jam, or pulling/tearing the label strip by
+hand, recalibrate with the **Calibrate printer** button (top of the *Add record* card on a
+pallet's page), or `printer:calibrate`. Without that the printer can lose track of the gaps.
+
+### First-time setup, and whenever you change to a different label roll
+
+1. Set the label measurements in `.env` (one label, without the gap):
+   ```
+   PRINTER_HOST=192.168.8.102
+   PRINTER_LABEL_WIDTH=80
+   PRINTER_LABEL_HEIGHT=30
+   PRINTER_LABEL_GAP=3
+   ```
+   Then apply: `docker compose restart app`
+2. Check the back of the label roll. A black line printed between labels means black-mark
+   media: set `PRINTER_SENSOR=black_mark` (and `PRINTER_LABEL_GAP` to the line's height).
+   Otherwise leave `PRINTER_SENSOR=gap`.
+3. Store the settings in the printer and calibrate. It feeds a few labels; that is expected:
+   ```sh
+   docker compose exec app gosu www-data php artisan printer:calibrate
+   ```
+4. Print a sample label:
+   ```sh
+   docker compose exec app gosu www-data php artisan printer:test
+   ```
+
+### Adjusting the position
+
+Change these in `.env`, run `docker compose restart app`, then `printer:calibrate`, and print
+`printer:test` again:
+
+| Problem | Setting |
+|---|---|
+| Content too far left / right | `PRINTER_SHIFT_X` (dots, 8 = 1 mm; negative moves left) |
+| Content too high / low | `PRINTER_SHIFT_Y` (dots, 8 = 1 mm; negative moves up) |
+| Label stops in the wrong place at the tear bar | `PRINTER_OFFSET` (mm, can be negative) |
+| Print is upside down | `PRINTER_DIRECTION` (`1` or `0`) |
+| Print too light / too dark | `PRINTER_DENSITY` (0–15, default 6) |
+
+### Troubleshooting
+
+- **Jam / no-paper errors after a label or two**: usually mechanical. Check, in this order:
+  print head closed until it clicks on **both** sides; ribbon threaded per the diagram and
+  smooth; gap sensor slid under the **middle** of the label; platen roller clean. Then run
+  `printer:calibrate` again. Speed 4 / darkness 6 (the defaults) is what works reliably; speed 6 lost the gap.
+
+- **The label shows text like `SIZE 80 mm,30 mm`**: the printer is set to ZPL-only emulation.
+  Set its language to *Auto* or TSPL (printer menu / TSC Console), or set `PRINTER_LANGUAGE=zpl`
+  to go back to the old ZPL format.
+- **Check what the printer reports** (ready, paper jam, out of paper, head open, ...):
+  `docker compose exec app gosu www-data php artisan printer:status`
+- **Paper jam / no paper errors, or still feeds blank labels**: the printer's idea of the label
+  does not match the roll.
+  1. Measure one label and the gap with a ruler and correct `PRINTER_LABEL_*` in `.env`.
+  2. Check the gap sensor sits under the labels (not at the edge where there is only liner),
+     and that the label guides hold the roll straight.
+  3. Run `printer:calibrate` again. It uses the `.env` size; `printer:calibrate --measure`
+     lets the printer measure the label itself instead.
+  4. Print the printer's self-test page (power on while holding FEED) to see the label size
+     and gap it measured, and compare with `.env`.
+- **"Label not printed: Cannot reach the printer"** in the app: check the printer is on, and that
+  the server can reach `PRINTER_HOST` on port 9100.
+- `--dry-run` on either command shows the exact commands without printing.

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PalletController;
+use App\Http\Controllers\PrinterController;
 use App\Http\Controllers\SpeciesController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WoodController;
@@ -38,6 +39,7 @@ Route::group(['middleware' => ['auth:sanctum']], static function () {
     Route::get('/pallet-log/{id}/sub-logs', [PalletController::class, 'getPalletSubLogs']);
     Route::apiResource('/pallets', PalletController::class);
     Route::post('/wood/{id}/barcode', [WoodController::class, 'printBarcode']);
+    Route::post('/printer/calibrate', [PrinterController::class, 'calibrate']);
     Route::post('/woods/move', [WoodController::class, 'moveWoods']);
     Route::post('/woods/edit-log', [WoodController::class, 'editLog']);
     Route::apiResource('/wood', WoodController::class);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\Barcode;
+use App\Printing\PrinterException;
 use App\Http\Requests\StoreWoodRequest;
 use App\Http\Requests\UpdateWoodRequest;
 use App\Http\Resources\WoodResource;
@@ -59,8 +60,10 @@ class WoodController extends Controller
 
             $log = PalletLog::find($request->pallet_log_id);
 
+            $printError = null;
+
             if ($request->print_barcode == 'true') {
-                Barcode::printBarcode([
+                $printError = $this->printLabel([
                     'length' => $request->length,
                     'width' => $request->width,
                     'log' => $log->log_number,
@@ -71,7 +74,7 @@ class WoodController extends Controller
                 ]);
             }
 
-            return new WoodResource($wood);
+            return (new WoodResource($wood))->additional(['print_error' => $printError]);
         } catch (Exception $exception) {
             Log::error('Add Wood ', [$exception]);
 
@@ -81,6 +84,24 @@ class WoodController extends Controller
         }
     }
 
+
+    /**
+     * Print a label after the record is saved. A printer problem must not look like
+     * a failed save (the user would enter the record again), so it is returned as a
+     * message instead of being thrown.
+     */
+    private function printLabel(array $data): ?string
+    {
+        try {
+            Barcode::printBarcode($data);
+
+            return null;
+        } catch (PrinterException $exception) {
+            Log::warning('Label not printed: '.$exception->getMessage(), $data);
+
+            return $exception->getMessage();
+        }
+    }
 
     public function getNumber($pallet_log_id, $subLog): int
     {
@@ -119,6 +140,12 @@ class WoodController extends Controller
             return response()->json([
                 'message' => 'Printing successful'
             ]);
+        } catch (PrinterException $exception) {
+            Log::warning('Print Barcode: '.$exception->getMessage());
+
+            return response()->json([
+                'message' => 'Label not printed: '.$exception->getMessage()
+            ], 503);
         } catch (\Exception $exception) {
             Log::error('Print Barcode: ', [$exception]);
 
@@ -209,8 +236,10 @@ class WoodController extends Controller
 
             DB::commit();
 
+            $printError = null;
+
             if ($request->print_barcode == 'true') {
-                Barcode::printBarcode([
+                $printError = $this->printLabel([
                     'length' => $request->length,
                     'width' => $request->width,
                     'log' => $wood->palletLog->log_number,
@@ -221,7 +250,7 @@ class WoodController extends Controller
                 ]);
             }
 
-            return new WoodResource($wood);
+            return (new WoodResource($wood))->additional(['print_error' => $printError]);
         } catch (Exception $exception) {
             Log::error('Update Wood ', [$exception]);
 

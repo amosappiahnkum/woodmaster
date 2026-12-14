@@ -9,7 +9,7 @@ import {FiPrinter} from "react-icons/fi";
 import {handleGetPalletWood} from "../../actions/pallet/Action";
 import {useParams} from "react-router";
 import TlaConfirm from "../../commons/TlaConfirm";
-import {TlaSuccess} from "../../utils/messages";
+import {TlaError, TlaSuccess} from "../../utils/messages";
 import TlaAddNew from "../../commons/tla-add-new";
 import TotalSquareMeter from "../pallet/total-square-meter";
 import FilterWoods from "./filter-woods";
@@ -81,6 +81,8 @@ function WoodTable(props) {
                         }}/>
                         <Button onClick={() => {
                             printBarCode(value.id)
+                                .then(() => TlaSuccess('Label sent to the printer'))
+                                .catch((error) => TlaError(error.response?.data?.message ?? 'Label not printed'))
                         }} title={'Print Barcode'} icon={<FiPrinter/>}/>
                     </Space>
                 )}/>

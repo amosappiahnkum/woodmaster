@@ -3,10 +3,11 @@ import PropTypes from 'prop-types'
 import {Button, Card, Checkbox, Col, Form, Input, InputNumber, Row, Space} from 'antd'
 import {connect} from 'react-redux'
 import {handleAddWood, handleUpdateWood} from "../../actions/wood/Action";
-import {TlaError, TlaSuccess} from "../../utils/messages";
+import {TlaError, TlaSuccess, TlaWarning} from "../../utils/messages";
 import {FiPrinter} from "react-icons/fi";
 import {RiFileExcel2Line} from "react-icons/ri";
 import {handlePrintPalletReport} from "../../actions/pallet/Action";
+import CalibratePrinterButton from "./calibrate-printer-button";
 
 function WoodForm(props) {
     const [loading, setLoading] = useState(false)
@@ -44,7 +45,11 @@ function WoodForm(props) {
             localStorage.setItem('totalSquareMeter', parseFloat(squareMeter) + res.data.square_meter)
             setLoading(false)
             lengthInputRef.current.focus({cursor: 'all'})
-            TlaSuccess();
+            if (res.data.print_error) {
+                TlaWarning(`Record saved, but the label was not printed: ${res.data.print_error}`)
+            } else {
+                TlaSuccess();
+            }
         }).catch((error) => {
             setLoading(false)
             TlaError(error.response.data.message)
@@ -62,6 +67,7 @@ function WoodForm(props) {
     return (
         <Card title={'ADD RECORD'} size={'small'} extra={[
             <Space key={'actions'}>
+                <CalibratePrinterButton key={'calibrate'}/>
                 <Button
                     ghost
                     type={'primary'}
