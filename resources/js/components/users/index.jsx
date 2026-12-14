@@ -26,7 +26,7 @@ export default function User (props) {
                     ]}/>
                 </Col>
                 <Col span={24}>
-                    <Card bordered={false}>
+                    <Card variant={'borderless'}>
                          <AllUsersContainer loading={loader} users={props.users}/>
                     </Card>
                 </Col>

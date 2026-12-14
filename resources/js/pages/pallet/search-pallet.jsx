@@ -4,8 +4,10 @@ import React from 'react'
 import {connect} from 'react-redux'
 import {handleSearchPallets} from "../../actions/pallet/Action";
 import SearchItems from "../../components/commons/form/search";
+import { withDefaults } from '../../utils/index'
 
 function SearchPallet(props) {
+    props = withDefaults(props, defaultProps)
     const {getPallets, form, label} = props
     return (
         <Form.Item
@@ -28,7 +30,7 @@ function SearchPallet(props) {
     )
 }
 
-SearchPallet.defaultProps = {
+const defaultProps = {
     label: 'Pallet'
 }
 

@@ -2,13 +2,16 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import { Avatar, Image } from 'antd'
 import { getInitials } from '../utils'
+import { withDefaults } from '../utils/index'
 
-export default function TlaImage({src, size, name, preview}) {
+export default function TlaImage(props) {
+    const {src, size, name, preview} = withDefaults(props, defaultProps)
     return (
         <>
             {
-                src === null
-                    ? <Avatar className={ 'bg-primary-500 border border-white' } size={ size } src={ src }>
+                // No picture (null or ''): show initials. antd 6 would try to load '' as an image.
+                !src
+                    ? <Avatar className={ 'bg-primary-500 border border-white' } size={ size }>
                         { getInitials(name) }
                     </Avatar>
                     : <Avatar className={ 'bg-primary-500' } size={ size }
@@ -26,7 +29,7 @@ TlaImage.propTypes = {
     name: PropTypes.string.isRequired,
     preview: PropTypes.bool
 }
-TlaImage.defaultProps = {
+const defaultProps = {
     size: 120,
     src: null,
     preview: false,

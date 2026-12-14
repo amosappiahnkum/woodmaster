@@ -2,8 +2,10 @@ import PropTypes from 'prop-types'
 import React from 'react'
 import { useNavigate } from 'react-router-dom'
 import PopUps from "./index";
+import { withDefaults } from '../../utils/index'
 
-export const TlaModal = ({ title, children, width }) => {
+export const TlaModal = (props) => {
+    const { title, children, width } = withDefaults(props, defaultProps)
     const navigate = useNavigate()
 
     return (
@@ -47,7 +49,7 @@ export const TlaModal = ({ title, children, width }) => {
     )
 }
 
-TlaModal.defaultProps = {
+const defaultProps = {
     title: 'Modal Title',
     type: 'text',
     width: 520,

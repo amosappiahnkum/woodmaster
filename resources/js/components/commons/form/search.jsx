@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Select } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import PropTypes from 'prop-types'
+import { withDefaults } from '../../../utils/index'
 
 const { Option } = Select
 
@@ -9,6 +10,7 @@ let timeout
 let currentValue
 
 const SearchItems = (props) => {
+    props = withDefaults(props, defaultProps)
     const { search, onChangeCallback, text, displayField } = props
 
     const [data, setData] = useState([])
@@ -80,7 +82,7 @@ const SearchItems = (props) => {
     )
 }
 
-SearchItems.defaultProps = {
+const defaultProps = {
     text: "Type to search...",
     displayField: 'name'
 }

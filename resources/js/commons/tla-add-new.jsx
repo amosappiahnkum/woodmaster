@@ -2,8 +2,10 @@ import React from "react";
 import { connect } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
 import PropTypes from 'prop-types'
+import { withDefaults } from '../utils/index'
 
-function TlaAddNew({modal, link, children, data}) {
+function TlaAddNew(props) {
+    const {modal, link, children, data} = withDefaults(props, defaultProps)
     const location = useLocation()
     return (
         <Link
@@ -15,7 +17,7 @@ function TlaAddNew({modal, link, children, data}) {
     )
 }
 
-TlaAddNew.defaultProps = {
+const defaultProps = {
     modal: true
 }
 

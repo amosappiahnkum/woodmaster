@@ -4,6 +4,7 @@ import React from 'react'
 import { FiTrash2 } from 'react-icons/fi'
 import { createGlobalStyle } from 'styled-components'
 import PropTypes from 'prop-types'
+import { withDefaults } from '../utils/index'
 
 const GlobalStyles = createGlobalStyle`
   .tla-delete-confirm .ant-modal-content{
@@ -32,6 +33,7 @@ const GlobalStyles = createGlobalStyle`
 
 
 const TlaConfirm = (props) => {
+    props = withDefaults(props, defaultProps)
     const { title, callBack, btnText, showIcon } = props
     const confirm = () => {
         Modal.confirm({
@@ -65,7 +67,7 @@ const TlaConfirm = (props) => {
     )
 };
 
-TlaConfirm.defaultProps = {
+const defaultProps = {
     title: '',
     btnText: '',
     showIcon: true,

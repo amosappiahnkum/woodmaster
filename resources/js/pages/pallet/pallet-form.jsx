@@ -40,7 +40,7 @@ function PalletForm(props) {
 
     return (
         <TlaModal title={(formValues.id === 0 ? 'New' : 'Edit') + ' Pallet'} width={520}>
-            <Spin spinning={loading} tip={'Please Wait'}>
+            <Spin spinning={loading} description={'Please Wait'}>
                 <Form layout={'vertical'} form={form} initialValues={formValues} onFinish={onFinish}
                       title={`${(formValues.id === 0 ? "New" : "Edit")} Pallet`}>
                     <Row gutter={10}>

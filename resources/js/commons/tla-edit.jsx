@@ -4,8 +4,10 @@ import { connect } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { FiEdit2 } from "react-icons/fi";
+import { withDefaults } from '../utils/index'
 
-function TlaEdit({link, data, text, icon, type, activeRoles}) {
+function TlaEdit(props) {
+    const {link, data, text, icon, type, activeRoles} = withDefaults(props, defaultProps)
     const location = useLocation()
     return (
         // activeRoles.includes('Admin') &&
@@ -17,7 +19,7 @@ function TlaEdit({link, data, text, icon, type, activeRoles}) {
     )
 }
 
-TlaEdit.defaultProps = {
+const defaultProps = {
     text: '',
     type: 'default',
     icon: false

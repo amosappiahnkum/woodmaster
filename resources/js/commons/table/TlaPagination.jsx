@@ -3,8 +3,10 @@ import PropTypes from 'prop-types'
 import Pagination from 'react-js-pagination'
 import {Typography} from 'antd'
 import {FiArrowLeft, FiArrowRight} from 'react-icons/fi'
+import { withDefaults } from '../../utils/index'
 
 function TlaPagination(props) {
+    props = withDefaults(props, defaultProps)
     const {meta, loadData, children, showHeader, extra, rowSelectionActions, filterExtra} = props
 
     const PaginationC = () => (
@@ -48,7 +50,7 @@ function TlaPagination(props) {
     )
 }
 
-TlaPagination.defaultProps = {
+const defaultProps = {
     meta: {
         from: 0,
         to: 0,

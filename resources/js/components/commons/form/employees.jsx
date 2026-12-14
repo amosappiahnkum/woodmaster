@@ -4,8 +4,10 @@ import React from 'react'
 import { connect } from 'react-redux'
 import { handleSearchEmployees } from "../../../actions/employee/EmployeeAction";
 import SearchItems from "./search";
+import { withDefaults } from '../../../utils/index'
 
 function Employees(props) {
+    props = withDefaults(props, defaultProps)
     const { getEmployees, form, label } = props
     return (
         <Form.Item
@@ -28,7 +30,7 @@ function Employees(props) {
     )
 }
 
-Employees.defaultProps = {
+const defaultProps = {
     label: 'Employee'
 }
 

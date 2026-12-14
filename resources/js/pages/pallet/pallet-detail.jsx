@@ -56,7 +56,7 @@ function PalletDetail(props) {
                     <Col span={6} xs={24} sm={24} md={6}>
                         <Affix offsetTop={70}>
                             <Card>
-                                <Tabs destroyInactiveTabPane={true} items={[
+                                <Tabs destroyOnHidden={true} items={[
                                     {
                                         key: 'detail',
                                         label: 'Pallet Info',

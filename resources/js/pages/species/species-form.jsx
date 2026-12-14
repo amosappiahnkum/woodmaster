@@ -35,7 +35,7 @@ function SpeciesForm(props) {
 
     return (
         <TlaModal title={(formValues.id === 0 ? 'New' : 'Edit') + ' Species'} width={400}>
-            <Spin spinning={loading} tip={'Please Wait'}>
+            <Spin spinning={loading} description={'Please Wait'}>
                 <Form layout={'vertical'} form={form} initialValues={formValues} onFinish={onFinish}
                       title={`${(formValues.id === 0 ? "New" : "Edit")} Species`}>
                     <Row gutter={10}>

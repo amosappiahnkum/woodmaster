@@ -46,7 +46,7 @@ export default function UserForm (props) {
                 onCancel={() => { setVisible(false) } }
                 footer={null}
                 width={300}
-                visible={visible}
+                open={visible}
                 title="New User"
                >
                 <Form

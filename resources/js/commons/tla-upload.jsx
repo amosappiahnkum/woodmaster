@@ -2,8 +2,10 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import {Button, Upload} from 'antd'
 import {UploadOutlined} from '@ant-design/icons'
+import { withDefaults } from '../utils/index'
 
-export default function TlaUpload ({file, onUpload, handleUpload, loading}) {
+export default function TlaUpload (props) {
+    const {file, onUpload, handleUpload, loading} = withDefaults(props, defaultProps)
 
     const uploadProps = {
         beforeUpload: (file) => {
@@ -38,7 +40,7 @@ export default function TlaUpload ({file, onUpload, handleUpload, loading}) {
         </div>
     )
 }
-TlaUpload.defaultProps = {
+const defaultProps = {
     file: null,
     loading: false
 }

@@ -2,8 +2,10 @@ import React from 'react'
 import {Button} from 'antd'
 import {useNavigate} from "react-router-dom";
 import PropTypes from "prop-types";
+import { withDefaults } from '../utils/index'
 
-function CloseModal({btnText}) {
+function CloseModal(props) {
+    const {btnText} = withDefaults(props, defaultProps)
     const navigate = useNavigate()
     return (
         <Button size={'large'} block onClick={() => navigate(-1)}>
@@ -12,7 +14,7 @@ function CloseModal({btnText}) {
     )
 }
 
-CloseModal.defaultProps = {
+const defaultProps = {
     btnText: 'Cancel'
 }
 

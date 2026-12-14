@@ -90,3 +90,13 @@ export const thicknesses = [
     }
 
 ]
+
+// React 19 ignores `defaultProps` on function components. This gives the same
+// behaviour: any prop that is undefined falls back to its default value.
+export const withDefaults = (props, defaults) => {
+    const result = { ...props }
+    for (const key of Object.keys(defaults)) {
+        if (result[key] === undefined) result[key] = defaults[key]
+    }
+    return result
+}

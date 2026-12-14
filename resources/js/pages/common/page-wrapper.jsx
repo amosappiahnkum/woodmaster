@@ -76,11 +76,6 @@ function PageWrapper () {
 }
 
 
-PageWrapper.defaultProps = {
-    pageInfo: {
-        addLink: null
-    }
-}
 
 PageWrapper.propTypes = {
     pageInfo: PropTypes.object

@@ -4,10 +4,12 @@ import PropTypes from 'prop-types'
 import {Link} from 'react-router-dom'
 import {connect} from 'react-redux'
 import {useLocation} from 'react-router'
+import { withDefaults } from '../utils/index'
 
 const rootSubmenuKeys = []
 
-function MenuHelper({activeRoles, permissions, menus, direction, icons, linkStyles}) {
+function MenuHelper(props) {
+    const {activeRoles, permissions, menus, direction, icons, linkStyles} = withDefaults(props, defaultProps)
     const location = useLocation()
     const [openKeys, setOpenKeys] = useState([])
 
@@ -73,7 +75,7 @@ function MenuHelper({activeRoles, permissions, menus, direction, icons, linkStyl
     )
 }
 
-MenuHelper.defaultProps = {
+const defaultProps = {
     direction: 'inline',
     icons: {},
 }

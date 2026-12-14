@@ -69,8 +69,8 @@ function WoodForm(props) {
             <Space key={'actions'}>
                 <CalibratePrinterButton key={'calibrate'}/>
                 <Button
-                    ghost
-                    type={'primary'}
+                    color={'primary'}
+                    variant={'outlined'}
                     disabled={totalWoods === 0}
                     loading={printing}
                     onClick={() => {startPrinting(true)}}

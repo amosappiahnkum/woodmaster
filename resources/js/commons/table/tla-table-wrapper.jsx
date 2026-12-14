@@ -3,8 +3,10 @@ import PropTypes from 'prop-types'
 import {Card, Table} from 'antd'
 import {connect} from 'react-redux'
 import TlaPagination from "./TlaPagination";
+import { withDefaults } from '../../utils/index'
 
-function TlaTableWrapper({
+function TlaTableWrapper(props) {
+    const {
                              meta,
                              data,
                              callbackFunction,
@@ -17,7 +19,7 @@ function TlaTableWrapper({
                              filterExtra,
                              setSelectedRows,
                              rowSelectionActions
-                         }) {
+                         } = withDefaults(props, defaultProps)
     const [loading, setLoading] = useState(false)
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const onSelectChange = (newSelectedRowKeys) => {
@@ -62,7 +64,7 @@ function TlaTableWrapper({
 }
 
 
-TlaTableWrapper.defaultProps = {
+const defaultProps = {
     meta: {
         from: 1,
         to: 10,

@@ -5,8 +5,10 @@ import { TlaModal } from "./pop-ups/tla-modal";
 import PropTypes from "prop-types";
 import CloseModal from "./close-modal";
 import { TlaError, TlaSuccess } from "../utils/messages";
+import { withDefaults } from '../utils/index'
 
 function TlaFormWrapper(props) {
+    props = withDefaults(props, defaultProps)
     const navigate = useNavigate();
     const [form] = Form.useForm();
     const [loading, setLoading] = useState(false)
@@ -37,7 +39,7 @@ function TlaFormWrapper(props) {
 
     return (
         <TlaModal title={ formTitle } width={ width }>
-            <Spin spinning={loading} tip={'Please Wait'}>
+            <Spin spinning={loading} description={'Please Wait'}>
                 <Form
                     form={ customForm ? customForm : form }
                     onFinish={ (values) => {
@@ -64,7 +66,7 @@ function TlaFormWrapper(props) {
     );
 }
 
-TlaFormWrapper.defaultProps = {
+const defaultProps = {
     file: null,
     customForm: null,
     width: 520

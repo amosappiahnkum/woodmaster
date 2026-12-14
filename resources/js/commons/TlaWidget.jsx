@@ -3,8 +3,10 @@ import {Card, Statistic} from 'antd';
 import React from 'react';
 import PropTypes from "prop-types";
 import {Link} from "react-router-dom";
+import { withDefaults } from '../utils/index'
 
 const TlaWidget = (props) => {
+    props = withDefaults(props, defaultProps)
     const {title, value, icon, link} = props
     return (
         <Link to={link}>
@@ -22,7 +24,7 @@ const TlaWidget = (props) => {
         </Link>
     )
 };
-TlaWidget.defaultProps = {
+const defaultProps = {
     title: 'Title',
     value:'0.00',
     icon: null,

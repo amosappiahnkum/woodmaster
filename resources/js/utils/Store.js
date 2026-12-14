@@ -1,6 +1,7 @@
-import { applyMiddleware, createStore } from 'redux'
+// legacy_createStore: same API as createStore, without the Redux 5 deprecation notice.
+import { applyMiddleware, legacy_createStore as createStore } from 'redux'
 import { persistStore } from 'redux-persist'
-import thunk from 'redux-thunk'
+import { thunk } from 'redux-thunk'
 import rootReducer from '../reducers'
 
 import { composeWithDevTools } from '@redux-devtools/extension'
