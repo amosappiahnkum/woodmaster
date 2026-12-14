@@ -22,7 +22,7 @@ function AllWood (props) {
         <div className={'pb-10'}>
             {/*<FilterWood/>*/}
             <Spin spinning={loading}>
-                <WoodTable wood={wood}/>
+                <WoodTable wood={wood} loadWood={getWood}/>
             </Spin>
         </div>
     )
@@ -36,7 +36,8 @@ AllWood.propTypes = {
 }
 
 const mapStateToProps = (state) => ({
-    wood: state.woodReducer.wood,
+    // The list; woodReducer.wood is the single record the edit form uses.
+    wood: state.woodReducer.woods,
     filter: state.woodReducer.filter,
 })
 

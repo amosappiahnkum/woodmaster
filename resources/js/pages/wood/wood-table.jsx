@@ -17,7 +17,7 @@ import FilterWoods from "./filter-woods";
 const {Column} = Table
 
 function WoodTable(props) {
-    const {wood, getWood, deleteWood, filter, printBarCode, displayAllNode} = props
+    const {wood, getWood, loadWood, deleteWood, filter, printBarCode, displayAllNode} = props
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const {id} = useParams()
     return (
@@ -30,8 +30,8 @@ function WoodTable(props) {
                     </>
                 }
                 hasSelection
-                filterObj={{...filter, palletId: id}}
-                callbackFunction={getWood}
+                filterObj={id ? {...filter, palletId: id} : {}}
+                callbackFunction={loadWood ?? getWood}
                 data={wood?.data}
                 meta={wood?.meta}
                 setSelectedRows={setSelectedRowKeys}
@@ -96,6 +96,8 @@ WoodTable.propTypes = {
     wood: PropTypes.object,
     filter: PropTypes.object,
     getWood: PropTypes.func,
+    // Loads a page of wood when the table is not on a pallet (the all-wood page).
+    loadWood: PropTypes.func,
     displayAllNode: PropTypes.any,
     printBarCode: PropTypes.func
 }
