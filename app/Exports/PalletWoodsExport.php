@@ -187,14 +187,15 @@ class PalletWoodsExport implements FromCollection, WithHeadings,
                             ]
                         ]
                     ]);
-
-                    $event->sheet->getStyle('A1:' . $column . $highestRow)->getFont()->setName('TimesNewRoman');
                 }
+                $event->sheet->getStyle('A1:F' . $highestRow)->getFont()->setName('TimesNewRoman');
 
                 $event->sheet->getStyle('A1')->getFont()->setUnderline(true);
 
+                // A white line under each row, and everything centred. Styled row by row (each
+                // row once): styling A1:F<row> on every row redid all rows above it each time.
                 for ($i = 1; $i < $highestRow; $i++) {
-                    $event->sheet->getStyle('A1:F' . $i)->applyFromArray([
+                    $event->sheet->getStyle('A' . $i . ':F' . $i)->applyFromArray([
                         'borders' => [
                             'bottom' => [
                                 'borderStyle' => Border::BORDER_THIN,
@@ -202,9 +203,8 @@ class PalletWoodsExport implements FromCollection, WithHeadings,
                             ]
                         ]
                     ]);
-
-                    $event->sheet->getStyle('A6:F' . $i)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
                 }
+                $event->sheet->getStyle('A6:F' . max(6, $highestRow - 1))->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
                 foreach ($columns as $column) {
                     $event->sheet->getStyle($column . '5:' . $column . '5')

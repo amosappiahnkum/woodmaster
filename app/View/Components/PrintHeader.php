@@ -9,15 +9,11 @@ use Illuminate\View\Component;
 
 class PrintHeader extends Component
 {
-    protected int $palletId;
     /**
-     * Create a new component instance.
-     *
-     * @return void
+     * The pallet comes loaded with its species and quality (no queries here).
      */
-    public function __construct($palletId)
+    public function __construct(public Pallet $pallet)
     {
-        $this->palletId = $palletId;
     }
     /**
      * Get the view / contents that represent the component.
@@ -26,7 +22,6 @@ class PrintHeader extends Component
      */
     public function render(): View|string|Closure
     {
-        $pallet = Pallet::find($this->palletId);
-        return view('components.print-header', compact('pallet'));
+        return view('components.print-header', ['pallet' => $this->pallet]);
     }
 }

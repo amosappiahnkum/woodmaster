@@ -34,7 +34,9 @@
             margin: 0;
         }
 
-        table > tbody > tr:nth-of-type(odd) > * {
+        /* Zebra rows. A class, not :nth-of-type(odd): dompdf takes far longer on that
+           selector, and more so the longer the table. */
+        tr.odd > * {
             background: rgba(26, 26, 26, 0.04);
             color: #000000;
         }
@@ -42,7 +44,7 @@
 </head>
 <body>
 <div>
-    <x-print-header :pallet-id="$data['palletId']"/>
+    <x-print-header :pallet="$data['pallet']"/>
 </div>
 <table>
     <thead>

@@ -10,6 +10,7 @@ use App\Http\Resources\WoodResource;
 use App\Models\Pallet;
 use App\Models\PalletLog;
 use App\Models\Wood;
+use App\Services\PalletReportFiles;
 use App\Traits\HasPrint;
 use Carbon\Carbon;
 use Exception;
@@ -21,6 +22,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -157,22 +159,28 @@ class PalletController extends Controller
      * @param $palletId
      * @return Response|BinaryFileResponse
      */
-    public function getPalletReport(Request $request, $palletId): Response|BinaryFileResponse
+    public function getPalletReport(Request $request, $palletId, PalletReportFiles $files): Response
     {
-        $pallet = Pallet::query()->find($palletId);
+        $pallet = Pallet::query()->with(['species', 'quality'])->findOrFail($palletId);
 
-        $woodResource = WoodResource::collection($pallet->woods)->collection
-            ->groupBy(['palletLog.log_number', 'sub_log']);
+        // Every record with its log number, in two queries (not one per record).
+        $woods = $pallet->woods()->with('palletLog')->get()->groupBy(['palletLog.log_number', 'sub_log']);
 
+        // Built on the server, and kept there until the pallet's records change.
         if ($request->query('export') === 'true') {
-            return Excel::download(new PalletWoodsExport($woodResource, $pallet),
+            $bytes = $files->get($pallet, $woods, 'xlsx',
+                fn () => Excel::raw(new PalletWoodsExport($woods, $pallet), ExcelFormat::XLSX));
+
+            return $this->file($bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 'Pallet-wood-report.xlsx');
         }
 
-        return $this->pdf('print.pallet.report', [
-            'palletId' => $palletId,
-            'woodResource' => $woodResource
-        ], 'Pallet-' . $pallet->pallet_number);
+        $bytes = $files->get($pallet, $woods, 'pdf', fn () => $this->pdfBytes('print.pallet.report', [
+            'pallet' => $pallet,
+            'woodResource' => $woods,
+        ]));
+
+        return $this->file($bytes, 'application/pdf', 'Pallet-' . $pallet->pallet_number . '.pdf');
     }
 
     /**

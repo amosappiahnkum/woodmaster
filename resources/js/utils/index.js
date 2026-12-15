@@ -8,24 +8,29 @@ export const getInitials = (name) => {
 export const completeExport = (data, filename = 'report') => {
     const extension = data.type.split('/')[1] === 'pdf' ? 'pdf' : 'xlsx';
     if (extension === 'pdf') {
-        const blobURL = URL.createObjectURL(new Blob([data], {type: 'application/pdf'}));
-        const iframe = document.createElement('iframe');
-        document.body.appendChild(iframe);
+        // The PDF is made on the server; here it is only printed. One hidden frame is reused,
+        // and the last PDF let go, so printing many reports does not keep them all in memory.
+        document.getElementById('print-frame')?.remove()
+        if (completeExport.url) URL.revokeObjectURL(completeExport.url)
+        completeExport.url = URL.createObjectURL(new Blob([data], {type: 'application/pdf'}))
 
-        iframe.style.display = 'none';
-        iframe.src = blobURL;
-        iframe.onload = function () {
-            setTimeout(function () {
-                iframe.focus();
-                iframe.contentWindow.print();
-            }, 1);
-        };
+        const iframe = document.createElement('iframe')
+        iframe.id = 'print-frame'
+        iframe.style.display = 'none'
+        iframe.onload = () => setTimeout(() => {
+            iframe.focus()
+            iframe.contentWindow.print()
+        }, 1)
+        iframe.src = completeExport.url
+        document.body.appendChild(iframe)
     } else {
         const link = document.createElement('a')
-        link.href = window.URL.createObjectURL(new Blob([data]))
-        link.setAttribute('download', `${filename + '.' + extension}`)
+        link.href = URL.createObjectURL(new Blob([data]))
+        link.download = `${filename}.${extension}`
         document.body.appendChild(link)
         link.click()
+        link.remove()
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000)
     }
 }
 
