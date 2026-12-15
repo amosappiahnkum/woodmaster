@@ -37,7 +37,7 @@ class PalletController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $pallets = Pallet::query();
+        $pallets = Pallet::query()->withTotals();
 
         $pallets->when($request->has('species_id') &&
             $request->species_id !== 'all', function ($q) use ($request) {
@@ -94,11 +94,12 @@ class PalletController extends Controller
     {
         $pal = Pallet::findOrFail($request->query('palletId'));
 
+        // with('palletLog'): each record shows its log number (one query, not one per row).
         if ($request->has('displayAll') && $request->displayAll === 'true') {
-            return WoodResource::collection($pal->woods()->paginate($pal->woods()->count()));
+            return WoodResource::collection($pal->woods()->with('palletLog')->paginate(max(1, $pal->woods()->count())));
         }
 
-        return WoodResource::collection($pal->woods()->paginate(100));
+        return WoodResource::collection($pal->woods()->with('palletLog')->paginate(100));
     }
 
     /**
@@ -107,11 +108,15 @@ class PalletController extends Controller
      */
     public function filterPalletWoods(Request $request): AnonymousResourceCollection
     {
-        $woodQuery = Wood::query();
+        $woodQuery = Wood::query()->with('palletLog');
+
+        // The filter is used on a pallet's page: only that pallet's wood.
+        $woodQuery->when($request->filled('palletId'), function ($q) use ($request) {
+            return $q->whereHas('palletLog', fn ($log) => $log->where('pallet_id', $request->palletId));
+        });
 
         $woodQuery->when($request->has('pallet_log_id') &&
             $request->pallet_log_id !== 'all', function ($q) use ($request) {
-            Log::info('eee');
             return $q->where('pallet_log_id', $request->pallet_log_id);
         });
 
@@ -173,7 +178,7 @@ class PalletController extends Controller
     {
         $pallet = Pallet::query()->find($palletId);
 
-        $res = $pallet->woods->groupBy(['palletLog.log_number', 'sub_log'])
+        $res = $pallet->woods()->with('palletLog')->get()->groupBy(['palletLog.log_number', 'sub_log'])
             ->mapToGroups(function ($subLogs, $log) {
                 return [
                     'items' => collect($subLogs)->mapToGroups(function ($first, $last) use ($log) {
@@ -280,7 +285,7 @@ class PalletController extends Controller
 
     public function searchPallets($query): AnonymousResourceCollection
     {
-        $pallets = Pallet::query()
+        $pallets = Pallet::query()->withTotals()
             ->where('pallet_number', 'like', '%' . $query . '%')
             ->get();
 

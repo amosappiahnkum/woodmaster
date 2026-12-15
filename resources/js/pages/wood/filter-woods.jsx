@@ -1,53 +1,29 @@
-import React, {useState} from 'react'
 import PropTypes from 'prop-types'
-import {connect} from "react-redux";
-import {handleFilterPalletWood} from "../../actions/pallet/Action";
-import TlaSelect from "../../commons/tla/TlaSelect";
 import {Button, DatePicker, Form} from "antd";
-import {useParams} from "react-router";
 import dayjs from "dayjs";
+import TlaSelect from "../../commons/tla/TlaSelect";
+import {dateRange} from "../../commons/filter/filter-wrapper";
 
-function FilterWoods(props) {
-    const {submitFilter, logNumbers, filter} = props
-    const [loading, setLoading] = useState(false)
+export const noWoodFilter = {pallet_log_id: 'all', startDate: null, endDate: null}
 
-    const [form] = Form.useForm()
-    const {id} = useParams()
+const dateFormat = 'YYYY-MM-DD'
 
-    const dateFormat = 'YYYY-MM-DD';
-
-    const formValues = {
-        ...filter,
-        date: filter?.date === 'null' ? [] : [dayjs(filter?.startDate, dateFormat), dayjs(filter?.endDate, dateFormat)]
-    }
-
-    const submit = (values) => {
-        setLoading(true)
-
-        if (values.date) {
-            values['startDate'] = dayjs(values.date[0]).format(dateFormat)
-            values['endDate'] = dayjs(values.date[1]).format(dateFormat)
-        }else {
-            values['startDate'] = null
-            values['endDate'] = null
-        }
-
-        values['palletId'] = id
-        submitFilter(new URLSearchParams(values)).then(() => {
-            setLoading(false)
-        }).catch(() => {
-            setLoading(false)
-        });
-    };
+// Log and date filter for a pallet's wood list. The list shows the loading.
+export default function FilterWoods({value, logs, onFilter, loading}) {
+    const submit = ({pallet_log_id, date}) => onFilter({
+        pallet_log_id: pallet_log_id ?? 'all',
+        startDate: date?.length ? dayjs(date[0]).format(dateFormat) : null,
+        endDate: date?.length ? dayjs(date[1]).format(dateFormat) : null,
+    })
 
     return (
-        <Form initialValues={formValues} form={form} layout={'vertical'} onFinish={submit}>
+        <Form initialValues={{...value, date: dateRange(value)}} layout={'vertical'} onFinish={submit}>
             <div className={'flex flex-wrap items-center gap-2'}>
                 <div className={'min-w-[100px]'}>
                     <TlaSelect
                         hasAll name={'pallet_log_id'}
                         optionKey={'log_number'}
-                        options={logNumbers}
+                        options={logs}
                         label={'Log Number'}/>
                 </div>
                 <div>
@@ -66,18 +42,8 @@ function FilterWoods(props) {
 }
 
 FilterWoods.propTypes = {
-    submitFilter: PropTypes.func,
-    filter: PropTypes.object,
-    logNumbers: PropTypes.array
+    value: PropTypes.object.isRequired,
+    logs: PropTypes.array.isRequired,
+    onFilter: PropTypes.func.isRequired,
+    loading: PropTypes.bool,
 }
-
-const mapStateToProps = (state) => ({
-    logNumbers: state.palletReducer.palletLogs,
-    filter: state.woodReducer.filter,
-})
-
-const mapDispatchToProps = (dispatch) => ({
-    submitFilter: (params) => dispatch(handleFilterPalletWood(params)),
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(FilterWoods)

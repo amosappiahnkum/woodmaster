@@ -1,5 +1,4 @@
 import React from "react";
-import { connect } from 'react-redux'
 import { Link, useLocation } from 'react-router-dom'
 import PropTypes from 'prop-types'
 import { withDefaults } from '../utils/index'
@@ -31,4 +30,4 @@ TlaAddNew.propTypes = {
     modal: PropTypes.bool,
 }
 
-export default connect()(TlaAddNew)
+export default TlaAddNew

@@ -1,18 +1,19 @@
-import React, {useState} from 'react'
-import PropTypes from 'prop-types'
 import {Button, Col, DatePicker, Form, Input, Row, Select, Spin} from 'antd'
-import {connect} from 'react-redux'
 import {useLocation, useNavigate} from "react-router-dom";
-import {handleAddPallet, handleGetPalletLogs, handleUpdatePallet} from "../../actions/pallet/Action";
 import {TlaError, TlaSuccess} from "../../utils/messages";
 import {TlaModal} from "../../commons/pop-ups/tla-modal";
 import {thicknesses} from "../../utils";
 import dayjs from "dayjs";
+import {useCommons} from "../../store/session-api";
+import {useAddPalletMutation, useUpdatePalletMutation} from "../../store/pallets-api";
+import {errorMessage} from "../../store/api";
 
-function PalletForm(props) {
-    const {addPallet, updatePallet, species, qualities, getPalletLogs} = props
+export default function PalletForm() {
+    const {species, qualities} = useCommons()
+    const [addPallet, adding] = useAddPalletMutation()
+    const [updatePallet, updating] = useUpdatePalletMutation()
+    const loading = adding.isLoading || updating.isLoading
     const [form] = Form.useForm();
-    const [loading, setLoading] = useState(false)
 
     const navigate = useNavigate()
 
@@ -21,19 +22,17 @@ function PalletForm(props) {
     const formValues = {
         id: 0,
         pallet_number: null,
-        ...state.data,
+        ...state?.data,
         custom_created_date: state?.data ? dayjs(state.data.custom_created_date) : null,
 
     }
 
     const onFinish = (values) => {
-        (values.id === 0 ? addPallet : updatePallet)(values).then((res) => {
-            setLoading(false)
+        (values.id === 0 ? addPallet : updatePallet)(values).unwrap().then((pallet) => {
             TlaSuccess();
-            navigate(`/app/pallets/${res.data.id}/details`)
+            navigate(`/app/pallets/${pallet.id}/details`)
         }).catch((error) => {
-            setLoading(false)
-            TlaError(error.response.data.message)
+            TlaError(errorMessage(error, 'Pallet not saved. Try again.'))
         });
     }
 
@@ -128,23 +127,3 @@ function PalletForm(props) {
     )
 }
 
-PalletForm.propTypes = {
-    addPallet: PropTypes.func.isRequired,
-    updatePallet: PropTypes.func.isRequired,
-    getPalletLogs: PropTypes.func.isRequired,
-    species: PropTypes.array.isRequired,
-    qualities: PropTypes.array.isRequired
-}
-
-const mapStateToProps = (state) => ({
-    species: state.commonReducer.commons.species,
-    qualities: state.commonReducer.commons.qualities
-});
-
-const mapDispatchToProps = (dispatch) => ({
-    addPallet: (payload) => dispatch(handleAddPallet(payload)),
-    updatePallet: (payload) => dispatch(handleUpdatePallet(payload)),
-    getPalletLogs: (id) => dispatch(handleGetPalletLogs(id))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(PalletForm)

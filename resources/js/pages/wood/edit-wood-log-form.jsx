@@ -1,16 +1,18 @@
-import React, {useState} from 'react'
-import PropTypes from 'prop-types'
+import {useState} from 'react'
 import {Checkbox, Col, Form, Input, Row} from 'antd'
-import {connect} from 'react-redux'
 import {useLocation} from "react-router-dom";
-import {handleEditLogNumber} from "../../actions/wood/Action";
+import {useParams} from "react-router";
 import TlaFormWrapper from "../../commons/tla-form-wrapper";
 import TlaSelect from "../../commons/tla/TlaSelect";
+import {useGetPalletLogsQuery} from "../../store/pallets-api";
+import {useEditWoodLogMutation} from "../../store/wood-api";
 
-function EditWoodLogForm(props) {
+export default function EditWoodLogForm() {
     const location = useLocation()
     const [createNew, setCreateNew] = useState(false)
-    const {editLog, palletLogs} = props
+    const {id} = useParams()
+    const {data: palletLogs = []} = useGetPalletLogsQuery(id)
+    const [editLog] = useEditWoodLogMutation()
 
     const {state} = useLocation()
     const [form] = Form.useForm();
@@ -18,7 +20,7 @@ function EditWoodLogForm(props) {
     let formValues = {
         id: 0,
         create_new: false,
-        ...state.data
+        ...state?.data
     }
 
     return (
@@ -66,17 +68,3 @@ function EditWoodLogForm(props) {
     )
 }
 
-EditWoodLogForm.propTypes = {
-    editLog: PropTypes.func.isRequired,
-    palletLogs: PropTypes.array.isRequired
-}
-
-const mapStateToProps = (state) => ({
-    palletLogs: state.palletReducer.palletLogs
-})
-
-const mapDispatchToProps = (dispatch) => ({
-    editLog: (payload) => dispatch(handleEditLogNumber(payload)),
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(EditWoodLogForm)

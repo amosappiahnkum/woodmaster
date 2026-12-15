@@ -1,48 +1,57 @@
-import React, {useEffect, useState} from 'react'
-import {Button, Space, Table} from 'antd'
-import PropTypes from 'prop-types'
-import {connect} from "react-redux";
+import {useEffect, useState} from 'react'
+import {Button, Empty, Space, Table} from 'antd'
+import {useDispatch, useSelector} from "react-redux";
 import TlaTableWrapper from "../../commons/table/tla-table-wrapper";
 import {useOutletContext} from 'react-router'
-import {handleDeletePallet, handleGetAllPallets} from "../../actions/pallet/Action";
-import ViewAllWrapper from "../../commons/view-all-wrapper";
 import TlaEdit from "../../commons/tla-edit";
 import TlaConfirm from "../../commons/TlaConfirm";
-import {TlaSuccess} from "../../utils/messages";
+import {TlaError, TlaSuccess} from "../../utils/messages";
 import {useNavigate} from "react-router-dom";
 import FilterPallets from "./filter-pallets";
 import TlaAddNew from "../../commons/tla-add-new";
+import LoadError from "../../commons/load-error";
+import RefreshButton from "../../commons/refresh-button";
+import {useDeletePalletMutation, useGetPalletsQuery} from "../../store/pallets-api";
+import {errorMessage, fresh} from "../../store/api";
+import {setPalletFilter} from "../../store";
 
 const {Column} = Table
 
-function AllPallets(props) {
-    const {getPallets, deletePallet, pallets, filter} = props
-    const {data, meta} = pallets
-    const [loading, setLoading] = useState(true)
+export default function AllPallets() {
+    const dispatch = useDispatch()
+    const filter = useSelector((state) => state.palletFilter)
+    const [page, setPage] = useState(1)
+    const {data: pallets, error, isLoading, isFetching, refetch} = useGetPalletsQuery({...filter, page}, fresh)
+    const [deletePallet] = useDeletePalletMutation()
     const {setPageInfo} = useOutletContext();
     const navigate = useNavigate()
+    const data = pallets?.data ?? []
 
     useEffect(() => {
         setPageInfo({title: 'Pallets', addLink: '/app/pallets/form', buttonText: 'Pallet'})
-
-        getPallets(new URLSearchParams(filter)).then(() => {
-            setLoading(false)
-        })
     }, [])
 
-    const Details = ({id}) => {
-        return {
-            onClick: () => {
-                navigate(`/app/pallets/${id}/details`)
-            },
-        };
+    const applyFilter = (values) => {
+        setPage(1)
+        dispatch(setPalletFilter(values))
     }
+
+    const Details = ({id}) => ({
+        onClick: () => navigate(`/app/pallets/${id}/details`),
+    })
 
     return (
         <div className={'pb-10'}>
-            <FilterPallets/>
-            <ViewAllWrapper loading={loading} noData={data.length === 0}>
-                <TlaTableWrapper filterObj={filter} callbackFunction={getPallets} data={data} meta={meta}>
+            <FilterPallets filter={filter} onFilter={applyFilter} loading={isFetching}/>
+            {error && !isFetching && <LoadError what={'the pallets'} error={error} onRetry={refetch}/>}
+            {!isLoading && !error && data.length === 0 &&
+                <div className={'bg-white p-4 mt-2'}>
+                    <Empty description={'No pallets'}/>
+                    <div className={'flex justify-center'}><RefreshButton onClick={refetch} loading={isFetching}/></div>
+                </div>}
+            {(isLoading || data.length > 0) &&
+                <TlaTableWrapper data={data} meta={pallets?.meta} loading={isFetching}
+                                 onPageChange={setPage} onRefresh={refetch}>
                     <Column className={'cursor-pointer'} onCell={Details} title="pallet #" dataIndex={'pallet_number'}/>
                     <Column className={'cursor-pointer'} onCell={Details} title="thickness" dataIndex={'thickness'}/>
                     <Column className={'cursor-pointer'} onCell={Details} title="quality" dataIndex={'quality'}/>
@@ -72,33 +81,12 @@ function AllPallets(props) {
                                          log: value?.pallet_logs.length > 0 ? value?.pallet_logs[value.pallet_logs.length - 1].log_number : ''
                                      }}
                                      link={'form'} type={'text'}/>
-                            <TlaConfirm title={'Pallet'} callBack={() => {
-                                deletePallet(value.id).then(() => TlaSuccess('Pallet Deleted'))
-                            }}/>
+                            <TlaConfirm title={'Pallet'} callBack={() => deletePallet(value.id).unwrap()
+                                .then(() => TlaSuccess('Pallet Deleted'))
+                                .catch((err) => TlaError(errorMessage(err, 'Pallet not deleted')))}/>
                         </Space>
                     )}/>
-                </TlaTableWrapper>
-            </ViewAllWrapper>
+                </TlaTableWrapper>}
         </div>
     )
 }
-
-AllPallets.propTypes = {
-    pageInfo: PropTypes.object,
-    getPallets: PropTypes.func,
-    deletePallet: PropTypes.func,
-    pallets: PropTypes.object,
-    filter: PropTypes.object,
-}
-
-const mapStateToProps = (state) => ({
-    pallets: state.palletReducer.pallets,
-    filter: state.palletReducer.filter,
-})
-
-const mapDispatchToProps = (dispatch) => ({
-    getPallets: (payload) => dispatch(handleGetAllPallets(payload)),
-    deletePallet: (id) => dispatch(handleDeletePallet(id)),
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(AllPallets)

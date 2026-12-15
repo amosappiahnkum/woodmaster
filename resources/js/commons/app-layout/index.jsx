@@ -1,29 +1,36 @@
-import { Spin } from 'antd'
+import {Spin} from 'antd'
 import PropTypes from 'prop-types'
-import React, { useEffect, useState } from 'react'
-import { connect } from "react-redux";
-import { handleGetCommonData } from "../../actions/commons/CommonAction";
-import { getActiveRoles } from "../../actions/users/UserAction";
+import {useGetCommonsQuery, useGetMeQuery} from "../../store/session-api";
+import LoadError from "../load-error";
+import ErrorBoundary from "../error-boundary";
 import AppHeader from "./app-header";
 import AppSidebar from "./app-sidebar";
 
-const AppLayout = (props) => {
-    const [loading, setLoading] = useState(true)
+/**
+ * Loads who is logged in and the lists the forms use (species, qualities, ...), both at
+ * once, then shows the app. Pages load their own data.
+ */
+const AppLayout = ({children}) => {
+    const me = useGetMeQuery()
+    const commons = useGetCommonsQuery()
+    const failed = me.isError ? me : commons.isError ? commons : null
 
-    const {children, getRoles, getCommonData} = props
+    if (failed) {
+        return (
+            <div className={'max-w-xl mx-auto mt-10'}>
+                <LoadError what={'the app'} error={failed.error} retrying={failed.isFetching}
+                           onRetry={() => {
+                               me.isError && me.refetch()
+                               commons.isError && commons.refetch()
+                           }}/>
+            </div>
+        )
+    }
 
-    useEffect(() => {
-        getRoles().then(() => {
-            setLoading(false)
-        }).then(() => {
-            setLoading(true)
-            getCommonData().then(() => setLoading(false))
-        })
-    }, [])
-
+    const loading = me.isLoading || commons.isLoading
     return (
-        <Spin spinning={ loading }>
-            <div className={ 'max-w-screen-2xl mx-auto' }>
+        <Spin spinning={loading}>
+            <div className={'max-w-screen-2xl mx-auto'}>
                 {
                     !loading &&
                     <div>
@@ -31,7 +38,8 @@ const AppLayout = (props) => {
                         <div className={'flex gap-x-2'}>
                             <AppSidebar/>
                             <div className={'mt-1.5 grow'}>
-                                { children }
+                                {/* A page that fails to draw keeps the header and menu usable. */}
+                                <ErrorBoundary>{children}</ErrorBoundary>
                             </div>
                         </div>
                     </div>
@@ -43,13 +51,6 @@ const AppLayout = (props) => {
 
 AppLayout.propTypes = {
     children: PropTypes.any,
-    getCommonData: PropTypes.func,
-    getRoles: PropTypes.func,
 }
 
-const mapDispatchToProps = (dispatch) => ({
-    getRoles: () => dispatch(getActiveRoles('21993de6-123a-54c68c0b')),
-    getCommonData: () => dispatch(handleGetCommonData()),
-})
-
-export default connect(null, mapDispatchToProps)(AppLayout)
+export default AppLayout

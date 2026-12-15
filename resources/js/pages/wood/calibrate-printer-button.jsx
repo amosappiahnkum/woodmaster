@@ -3,6 +3,7 @@ import {Button, Popconfirm} from 'antd'
 import {FiSettings} from 'react-icons/fi'
 import api from '../../utils/api'
 import {TlaError, TlaSuccess} from '../../utils/messages'
+import {errorMessage} from '../../store/api'
 
 /**
  * Re-calibrates the label printer: needed after loading a new roll, clearing a paper jam
@@ -15,7 +16,7 @@ export default function CalibratePrinterButton() {
         setLoading(true)
         api().post('/printer/calibrate')
             .then((res) => TlaSuccess(res.data.message))
-            .catch((error) => TlaError(error.response?.data?.message ?? 'Printer not calibrated'))
+            .catch((error) => TlaError(errorMessage(error, 'Printer not calibrated')))
             .finally(() => setLoading(false))
     }
 

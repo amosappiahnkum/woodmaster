@@ -1,26 +1,15 @@
-import React from 'react'
 import PropTypes from 'prop-types'
-import {connect} from "react-redux";
 import {Col, DatePicker, Form, Input, Row} from "antd";
-import FilterWrapper from "../../commons/filter/filter-wrapper";
-import {handleGetAllPallets, handlePrintPalletReport} from "../../actions/pallet/Action";
+import FilterWrapper, {dateRange} from "../../commons/filter/filter-wrapper";
 import TlaSelect from "../../commons/tla/TlaSelect";
 import {thicknesses} from "../../utils";
-import dayjs from "dayjs";
+import {useCommons} from "../../store/session-api";
 
-function FilterPallets(props) {
-    const {submitFilter, filter, exportFilter, species, logNumbers, qualities} = props
-
-    const dateFormat = 'YYYY-MM-DD';
-
-    const initials = {
-        ...filter,
-        date: filter?.date === 'null' ? [] : [dayjs(filter?.startDate, dateFormat), dayjs(filter?.endDate, dateFormat)],
-        export: false
-    }
+export default function FilterPallets({filter, onFilter, loading}) {
+    const {species, logNumbers, qualities} = useCommons()
 
     return (
-        <FilterWrapper initialValue={initials} submitFilter={submitFilter} exportFilter={exportFilter}>
+        <FilterWrapper initialValue={{...filter, date: dateRange(filter)}} onFilter={onFilter} loading={loading}>
             <Row gutter={10}>
                 <Col span={3} xs={24} sm={24} md={3} lg={3} xl={3}>
                     <Form.Item
@@ -52,24 +41,7 @@ function FilterPallets(props) {
 }
 
 FilterPallets.propTypes = {
-    submitFilter: PropTypes.func,
-    exportFilter: PropTypes.func,
-    filter: PropTypes.object,
-    species: PropTypes.array,
-    logNumbers: PropTypes.array,
-    qualities: PropTypes.array
+    filter: PropTypes.object.isRequired,
+    onFilter: PropTypes.func.isRequired,
+    loading: PropTypes.bool,
 }
-
-const mapStateToProps = (state) => ({
-    filter: state.palletReducer.filter,
-    species: state.commonReducer.commons.species,
-    logNumbers: state.commonReducer.commons.logNumbers,
-    qualities: state.commonReducer.commons.qualities
-})
-
-const mapDispatchToProps = (dispatch) => ({
-    submitFilter: (params) => dispatch(handleGetAllPallets(params)),
-    exportFilter: (params) => dispatch(handlePrintPalletReport(params)),
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(FilterPallets)

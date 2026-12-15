@@ -5,6 +5,7 @@ import { TlaModal } from "./pop-ups/tla-modal";
 import PropTypes from "prop-types";
 import CloseModal from "./close-modal";
 import { TlaError, TlaSuccess } from "../utils/messages";
+import { errorMessage } from "../store/api";
 import { withDefaults } from '../utils/index'
 
 function TlaFormWrapper(props) {
@@ -26,14 +27,16 @@ function TlaFormWrapper(props) {
             }
         }
 
-        onSubmit(formData).then(() => {
+        // onSubmit: a store mutation (has unwrap) or a function returning a promise.
+        const request = onSubmit(formData)
+        Promise.resolve(request?.unwrap ? request.unwrap() : request).then(() => {
             setLoading(false)
             TlaSuccess();
             customForm ? customForm.resetFields() : form.resetFields();
             navigate(-1);
         }).catch((error) => {
             setLoading(false)
-            TlaError(error.response.data.message)
+            TlaError(errorMessage(error, 'Not saved. Try again.'))
         });
     };
 

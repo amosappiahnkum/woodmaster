@@ -1,14 +1,17 @@
 import {Form} from 'antd'
 import PropTypes from 'prop-types'
-import React from 'react'
-import {connect} from 'react-redux'
-import {handleSearchPallets} from "../../actions/pallet/Action";
+import {useLazySearchPalletsQuery} from "../../store/pallets-api";
 import SearchItems from "../../components/commons/form/search";
 import { withDefaults } from '../../utils/index'
 
-function SearchPallet(props) {
+export default function SearchPallet(props) {
     props = withDefaults(props, defaultProps)
-    const {getPallets, form, label} = props
+    const {form, label} = props
+    const [searchPallets] = useLazySearchPalletsQuery()
+    // SearchItems expects {data}; a failed search simply finds nothing.
+    const getPallets = (text) => searchPallets(text).unwrap()
+        .then((data) => ({data}))
+        .catch(() => ({data: []}))
     return (
         <Form.Item
             name="pallet_id"
@@ -35,15 +38,7 @@ const defaultProps = {
 }
 
 SearchPallet.propTypes = {
-    getPallets: PropTypes.func.isRequired,
     form: PropTypes.any.isRequired,
     label: PropTypes.string,
 }
 
-const mapDispatchToProps = (dispatch) => {
-    return {
-        getPallets: (query) => dispatch(handleSearchPallets(query))
-    }
-}
-
-export default connect(null, mapDispatchToProps)(SearchPallet)

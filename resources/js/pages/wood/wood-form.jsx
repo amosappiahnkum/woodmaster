@@ -1,19 +1,19 @@
 import {useEffect, useRef, useState} from 'react'
 import PropTypes from 'prop-types'
 import {Button, Card, Checkbox, Col, Form, Input, InputNumber, Row, Space} from 'antd'
-import {connect} from 'react-redux'
-import {handleAddWood, handleUpdateWood} from "../../actions/wood/Action";
 import {TlaError, TlaSuccess, TlaWarning} from "../../utils/messages";
 import {FiPrinter} from "react-icons/fi";
 import {RiFileExcel2Line} from "react-icons/ri";
-import {handlePrintPalletReport} from "../../actions/pallet/Action";
 import CalibratePrinterButton from "./calibrate-printer-button";
+import {downloadPalletReport, useAddWoodMutation} from "../../store/wood-api";
+import {errorMessage} from "../../store/api";
 
-function WoodForm(props) {
+export default function WoodForm(props) {
     const [loading, setLoading] = useState(false)
     const [printing, setPrinting] = useState(false)
     const [form] = Form.useForm();
-    const {addWood, updateWood, printReport, id, palletNumber, totalWoods, logId, subLog, logsLoading, onSubLogMissing} = props
+    const [addWood] = useAddWoodMutation()
+    const {id, palletNumber, totalWoods, logId, subLog, logsLoading, onSubLogMissing} = props
     const lengthInputRef = useRef(null)
     const widthInputRef = useRef(null)
     const sheetsInputRef = useRef(null)
@@ -25,7 +25,9 @@ function WoodForm(props) {
 
     const startPrinting = (excel = false) => {
         setPrinting(true)
-        printReport(id, palletNumber, excel).then(() => setPrinting(false))
+        downloadPalletReport(id, palletNumber, excel)
+            .catch(() => TlaError('The report could not be made. Try again.'))
+            .finally(() => setPrinting(false))
     }
 
     const submit = (values) => {
@@ -53,17 +55,17 @@ function WoodForm(props) {
 
         formData.append('pallet_log_id', logId);
         formData.append('sub_log', subLog.trim());
-        (values.id === 0 ? addWood : updateWood)(formData).then((res) => {
+        addWood({palletId: id, formData}).unwrap().then((record) => {
             setLoading(false)
-            lengthInputRef.current.focus({cursor: 'all'})
-            if (res.data.print_error) {
-                TlaWarning(`Record saved, but the label was not printed: ${res.data.print_error}`)
+            lengthInputRef.current?.focus({cursor: 'all'})
+            if (record.print_error) {
+                TlaWarning(`Record saved, but the label was not printed: ${record.print_error}`)
             } else {
                 TlaSuccess();
             }
         }).catch((error) => {
             setLoading(false)
-            TlaError(error.response?.data?.message ?? 'Record not saved')
+            TlaError(errorMessage(error, 'Record not saved. Try again.'))
         });
     };
 
@@ -173,25 +175,12 @@ function WoodForm(props) {
 }
 
 WoodForm.propTypes = {
-    addWood: PropTypes.func.isRequired,
     id: PropTypes.any.isRequired,
     totalWoods: PropTypes.number.isRequired,
     palletNumber: PropTypes.any.isRequired,
-    printReport: PropTypes.func.isRequired,
-    updateWood: PropTypes.func.isRequired,
     logId: PropTypes.number,
     subLog: PropTypes.string.isRequired,
     logsLoading: PropTypes.bool,
     onSubLogMissing: PropTypes.func.isRequired,
 }
 
-const mapStateToProps = (state) => ({
-    totalWoods: state.woodReducer.woods.data.length
-})
-const mapDispatchToProps = (dispatch) => ({
-    addWood: (payload) => dispatch(handleAddWood(payload)),
-    updateWood: (payload) => dispatch(handleUpdateWood(payload)),
-    printReport: (id, palletNumber, excel) => dispatch(handlePrintPalletReport(id, palletNumber, excel))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(WoodForm)

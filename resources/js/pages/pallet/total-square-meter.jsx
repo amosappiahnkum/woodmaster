@@ -1,10 +1,11 @@
-import React from 'react'
-import PropTypes from 'prop-types'
-import {connect} from "react-redux";
 import {Space} from "antd";
+import {useParams} from "react-router";
+import {useGetPalletQuery} from "../../store/pallets-api";
 
-function TotalSquareMeter(props) {
-    const {pallet} = props
+// The pallet's totals, from the copy the pallet page loaded (no extra request).
+export default function TotalSquareMeter() {
+    const {id} = useParams()
+    const {data: pallet} = useGetPalletQuery(id)
 
     return (
         <Space>
@@ -15,12 +16,3 @@ function TotalSquareMeter(props) {
     )
 }
 
-TotalSquareMeter.propTypes = {
-    pallet: PropTypes.object,
-}
-
-const mapStateToProps = (state) => ({
-    pallet: state.palletReducer.pallet,
-})
-
-export default connect(mapStateToProps)(TotalSquareMeter)

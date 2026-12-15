@@ -1,16 +1,15 @@
-import React, {useState} from 'react'
-import PropTypes from 'prop-types'
 import {Button, Col, Form, Input, Row, Spin} from 'antd'
-import {connect} from 'react-redux'
 import {useLocation, useNavigate} from "react-router-dom";
-import {handleAddSpecie, handleUpdateSpecie} from "../../actions/species/Action";
 import {TlaError, TlaSuccess} from "../../utils/messages";
 import {TlaModal} from "../../commons/pop-ups/tla-modal";
+import {useAddSpeciesMutation, useUpdateSpeciesMutation} from "../../store/species-api";
+import {errorMessage} from "../../store/api";
 
-function SpeciesForm(props) {
-    const {addSpecie, updateSpecie} = props
+export default function SpeciesForm() {
+    const [addSpecie, adding] = useAddSpeciesMutation()
+    const [updateSpecie, updating] = useUpdateSpeciesMutation()
+    const loading = adding.isLoading || updating.isLoading
     const [form] = Form.useForm();
-    const [loading, setLoading] = useState(false)
 
     const navigate = useNavigate()
 
@@ -18,18 +17,16 @@ function SpeciesForm(props) {
 
     const formValues = {
         id: 0,
-        ...state.data
+        ...state?.data
     }
 
     const onFinish = (values) => {
-        (values.id === 0 ? addSpecie : updateSpecie)(values).then(() => {
-            setLoading(false)
+        (values.id === 0 ? addSpecie : updateSpecie)(values).unwrap().then(() => {
             TlaSuccess();
             navigate(-1);
         }).catch((error) => {
-            setLoading(false)
-            TlaError(error.response.data.message)
-            navigate(-1);
+            // Stay open, so the name can be corrected (e.g. it already exists).
+            TlaError(errorMessage(error, 'Species not saved. Try again.'))
         });
     }
 
@@ -70,14 +67,3 @@ function SpeciesForm(props) {
     )
 }
 
-SpeciesForm.propTypes = {
-    addSpecie: PropTypes.func.isRequired,
-    updateSpecie: PropTypes.func.isRequired
-}
-
-const mapDispatchToProps = (dispatch) => ({
-    addSpecie: (payload) => dispatch(handleAddSpecie(payload)),
-    updateSpecie: (payload) => dispatch(handleUpdateSpecie(payload))
-})
-
-export default connect(null, mapDispatchToProps)(SpeciesForm)

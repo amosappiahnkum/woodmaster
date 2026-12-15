@@ -7,11 +7,11 @@ import './bootstrap'
 import React from 'react'
 import { createRoot } from 'react-dom/client';
 import {Provider} from 'react-redux'
-import {PersistGate} from 'redux-persist/integration/react'
-import {persistor, Store} from './utils/Store'
+import {store} from './store'
 import {BrowserRouter as Router} from 'react-router-dom'
 import AppLayout from "./commons/app-layout";
 import ProtectedRoutes from "./commons/routes/ProtectedRoutes";
+import ErrorBoundary from "./commons/error-boundary";
 
 /**
  * Next, we will create a fresh React component instance and attach it to
@@ -21,14 +21,14 @@ import ProtectedRoutes from "./commons/routes/ProtectedRoutes";
 if (document.getElementById('root')) {
     const root = createRoot(document.getElementById('root'));
     root.render(
-        <Provider store={Store}>
-            <PersistGate loading={null} persistor={persistor}>
+        <ErrorBoundary>
+            <Provider store={store}>
                 <Router>
                     <AppLayout>
                         <ProtectedRoutes/>
                     </AppLayout>
                 </Router>
-            </PersistGate>
-        </Provider>
+            </Provider>
+        </ErrorBoundary>
     )
 }

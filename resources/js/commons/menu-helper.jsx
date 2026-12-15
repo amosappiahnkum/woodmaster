@@ -1,15 +1,16 @@
-import React, {useState} from 'react'
+import {useState} from 'react'
 import {Menu} from 'antd'
 import PropTypes from 'prop-types'
 import {Link} from 'react-router-dom'
-import {connect} from 'react-redux'
 import {useLocation} from 'react-router'
+import {useMe} from '../store/session-api'
 import { withDefaults } from '../utils/index'
 
 const rootSubmenuKeys = []
 
-function MenuHelper(props) {
-    const {activeRoles, permissions, menus, direction, icons, linkStyles} = withDefaults(props, defaultProps)
+export default function MenuHelper(props) {
+    const {menus, direction, icons, linkStyles} = withDefaults(props, defaultProps)
+    const {permissions} = useMe()
     const location = useLocation()
     const [openKeys, setOpenKeys] = useState([])
 
@@ -83,17 +84,7 @@ const defaultProps = {
 MenuHelper.propTypes = {
     menus: PropTypes.array.isRequired,
     direction: PropTypes.string,
-    activeRoles: PropTypes.array.isRequired,
-    permissions: PropTypes.array.isRequired,
     icons: PropTypes.object,
     linkStyles: PropTypes.object
 }
 
-const mapStateToProps = (state) => {
-    return {
-        activeRoles: state.userReducer.activeRoles,
-        permissions: state.userReducer.permissions,
-    }
-}
-
-export default connect(mapStateToProps)(MenuHelper)

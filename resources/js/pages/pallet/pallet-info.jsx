@@ -1,14 +1,13 @@
 import PropTypes from 'prop-types'
-import {connect} from "react-redux";
 import {Card, Descriptions, Divider, Input} from "antd";
 import TlaEdit from "../../commons/tla-edit";
 import PalletLogs from "./pallet-logs";
 
-function PalletDetail(props) {
-    const {pallet, palletLogs, loading, logsLoading, logId, onLogChange, subLog, subLogMissing, onSubLogChange} = props
+export default function PalletInfo(props) {
+    const {pallet, palletLogs, logsLoading, logId, onLogChange, subLog, subLogMissing, onSubLogChange} = props
 
     return (
-        <Card loading={loading}>
+        <Card>
             <div className={'mb-2 flex gap-2'}>
                 <div className={'w-1/2'}>
                     <PalletLogs palletLogs={palletLogs} loading={logsLoading}
@@ -40,9 +39,8 @@ function PalletDetail(props) {
     )
 }
 
-PalletDetail.propTypes = {
+PalletInfo.propTypes = {
     pallet: PropTypes.object,
-    loading: PropTypes.bool,
     palletLogs: PropTypes.array,
     logsLoading: PropTypes.bool,
     logId: PropTypes.number,
@@ -52,5 +50,3 @@ PalletDetail.propTypes = {
     onSubLogChange: PropTypes.func.isRequired,
 }
 
-
-export default connect()(PalletDetail)

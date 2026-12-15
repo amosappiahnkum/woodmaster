@@ -1,6 +1,4 @@
-import PropTypes from "prop-types";
 import React from 'react'
-import {connect} from "react-redux";
 import {Outlet, useLocation} from 'react-router'
 import {Route, Routes} from 'react-router-dom'
 import Dashboard from "../../components/dashboard";
@@ -11,7 +9,7 @@ import AllWood from "../../pages/wood/all-wood";
 import PalletDetail from "../../pages/pallet/pallet-detail";
 import AllSpecies from "../../pages/species/all-species";
 
-const ProtectedRoutes = () => {
+export default function ProtectedRoutes() {
     const location = useLocation()
     const background = location.state && location.state.background
 
@@ -37,13 +35,3 @@ const ProtectedRoutes = () => {
     )
 }
 
-ProtectedRoutes.propTypes = {
-    activeRoles: PropTypes.array.isRequired
-}
-
-const mapStateToProps = (state) => ({
-    activeRoles: state.userReducer.activeRoles
-})
-
-
-export default connect(mapStateToProps, null)(ProtectedRoutes)

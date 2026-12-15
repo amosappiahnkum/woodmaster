@@ -1,26 +1,30 @@
-import React, {useState} from 'react'
+import {useState} from 'react'
 import PropTypes from 'prop-types'
 import {Card, Table} from 'antd'
-import {connect} from 'react-redux'
 import TlaPagination from "./TlaPagination";
+import RefreshButton from "../refresh-button";
 import { withDefaults } from '../../utils/index'
 
+/**
+ * A list with pages. The screen loads the data: it gets the page number through
+ * onPageChange, passes `loading` while it fetches, and onRefresh adds a Refresh button.
+ */
 function TlaTableWrapper(props) {
     const {
                              meta,
                              data,
-                             callbackFunction,
+                             loading,
+                             onPageChange,
+                             onRefresh,
                              children,
                              numberColumn,
                              numberColumnTitle,
                              hasSelection,
-                             filterObj,
                              extra,
                              filterExtra,
                              setSelectedRows,
                              rowSelectionActions
                          } = withDefaults(props, defaultProps)
-    const [loading, setLoading] = useState(false)
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
     const onSelectChange = (newSelectedRowKeys) => {
         setSelectedRows(newSelectedRowKeys);
@@ -36,13 +40,13 @@ function TlaTableWrapper(props) {
 
         <Card>
             <TlaPagination filterExtra={filterExtra}
-                           rowSelectionActions={rowSelectionActions} extra={extra} meta={meta}
-                           loadData={(pageNumber) => {
-                               const urlParams = new URLSearchParams(filterObj)
-                               urlParams.append('page', pageNumber);
-                               setLoading(true);
-                               (callbackFunction(urlParams)).then(() => setLoading(false))
-                           }}>
+                           rowSelectionActions={rowSelectionActions} meta={meta}
+                           extra={(onRefresh || extra) &&
+                               <div className={'flex items-center gap-2'}>
+                                   {extra}
+                                   {onRefresh && <RefreshButton onClick={onRefresh} loading={loading}/>}
+                               </div>}
+                           loadData={onPageChange}>
                 <Table rowSelection={hasSelection ? rowSelection : null} pagination={false}
                        loading={loading} dataSource={data} scroll={{x: 50}} rowKey={'id'}>
                     {
@@ -66,24 +70,25 @@ function TlaTableWrapper(props) {
 
 const defaultProps = {
     meta: {
-        from: 1,
-        to: 10,
-        total: 500
+        from: 0,
+        to: 0,
+        total: 0
     },
     data: [],
+    loading: false,
     numberColumnTitle: '#',
     numberColumn: true,
     hasSelection: false,
-    filterObj: null,
 }
 
 TlaTableWrapper.propTypes = {
     meta: PropTypes.object.isRequired,
     data: PropTypes.array.isRequired,
-    callbackFunction: PropTypes.func,
+    loading: PropTypes.bool,
+    onPageChange: PropTypes.func.isRequired,
+    onRefresh: PropTypes.func,
     children: PropTypes.any,
     hasSelection: PropTypes.bool,
-    filterObj: PropTypes.object,
     numberColumnTitle: PropTypes.string,
     numberColumn: PropTypes.bool,
     extra: PropTypes.any,
@@ -93,4 +98,4 @@ TlaTableWrapper.propTypes = {
 }
 
 
-export default connect()(TlaTableWrapper)
+export default TlaTableWrapper

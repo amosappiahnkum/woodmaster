@@ -28,7 +28,7 @@ class WoodController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        $woods = Wood::query()->paginate(10);
+        $woods = Wood::query()->with('palletLog')->paginate(10);
 
         return WoodResource::collection($woods);
     }

@@ -1,9 +1,9 @@
 import React from 'react'
 import styled, {createGlobalStyle} from 'styled-components'
-import {connect} from 'react-redux'
 import ProfileBg from '../../assets/img/profile-bg.svg'
 import PropTypes from 'prop-types'
 import TlaImage from "../tla-image";
+import {useMe} from "../../store/session-api";
 
 const GlobalStyles = createGlobalStyle`
 
@@ -37,7 +37,8 @@ const AvatarContainer = styled.div`
   align-content: center;
 `
 
-function Profile ({user, size}) {
+export default function Profile ({size}) {
+    const {user} = useMe()
     return (
         <>
             <GlobalStyles/>
@@ -52,12 +53,5 @@ function Profile ({user, size}) {
 }
 
 Profile.propTypes = {
-    user: PropTypes.object.isRequired,
     size: PropTypes.number,
 }
-
-const mapStateToProps = (state) => ({
-    user: state.userReducer.loggedInUser,
-})
-
-export default connect(mapStateToProps, null)(Profile)

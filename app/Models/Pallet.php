@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,18 @@ class Pallet extends Model
     protected $casts = [
       'custom_created_date' => 'date'
     ];
+
+    /**
+     * What PalletResource shows, loaded for the whole list in a few queries (instead of
+     * several per pallet, and every wood record of every pallet).
+     */
+    public function scopeWithTotals(Builder $query): Builder
+    {
+        return $query->with(['logs', 'species', 'quality'])
+            ->withCount('woods')
+            ->withSum('woods', 'sheets')
+            ->withSum('woods', 'square_meter');
+    }
 
     /**
      * @return BelongsTo

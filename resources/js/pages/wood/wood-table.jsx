@@ -1,40 +1,47 @@
-import React, {useState} from 'react'
+import {useState} from 'react'
 import {Button, Space, Table} from 'antd'
 import PropTypes from 'prop-types'
-import {connect} from "react-redux";
-import TlaTableWrapper from "../../commons/table/tla-table-wrapper";
-import {handleDeleteWood, handlePrintBarcode} from "../../actions/wood/Action";
-import TlaEdit from "../../commons/tla-edit";
-import {FiPrinter} from "react-icons/fi";
-import {handleGetPalletWood} from "../../actions/pallet/Action";
 import {useParams} from "react-router";
+import {FiPrinter} from "react-icons/fi";
+import TlaTableWrapper from "../../commons/table/tla-table-wrapper";
+import TlaEdit from "../../commons/tla-edit";
 import TlaConfirm from "../../commons/TlaConfirm";
-import {TlaError, TlaSuccess} from "../../utils/messages";
 import TlaAddNew from "../../commons/tla-add-new";
 import TotalSquareMeter from "../pallet/total-square-meter";
-import FilterWoods from "./filter-woods";
+import {TlaError, TlaSuccess} from "../../utils/messages";
+import {useDeleteWoodMutation, usePrintLabelMutation} from "../../store/wood-api";
+import {errorMessage} from "../../store/api";
 
 const {Column} = Table
 
-function WoodTable(props) {
-    const {wood, getWood, loadWood, deleteWood, filter, printBarCode, displayAllNode} = props
+/**
+ * Wood records, on a pallet's page or the all-wood page. The page loads them and
+ * passes `loading`, onPageChange and onRefresh.
+ */
+export default function WoodTable({wood, loading, onPageChange, onRefresh, filter}) {
     const [selectedRowKeys, setSelectedRowKeys] = useState([]);
+    const [deleteWood] = useDeleteWoodMutation()
+    const [printLabel] = usePrintLabelMutation()
     const {id} = useParams()
     // The all-wood page has no pallet: hide what works on one pallet (its logs,
     // moving, its totals).
     const onPallet = Boolean(id)
+
+    const remove = (ids, done) => deleteWood(ids).unwrap()
+        .then(() => {
+            TlaSuccess('Wood Deleted')
+            done?.()
+        })
+        .catch((err) => TlaError(errorMessage(err, 'Wood not deleted')))
+
     return (
         <div className={'pb-10'}>
             <TlaTableWrapper
-                filterExtra={onPallet ?
-                    <>
-                        <FilterWoods/>
-                        {displayAllNode}
-                    </> : undefined
-                }
+                filterExtra={onPallet ? filter : undefined}
                 hasSelection
-                filterObj={id ? {...filter, palletId: id} : {}}
-                callbackFunction={loadWood ?? getWood}
+                loading={loading}
+                onPageChange={onPageChange}
+                onRefresh={onRefresh}
                 data={wood?.data}
                 meta={wood?.meta}
                 setSelectedRows={setSelectedRowKeys}
@@ -51,13 +58,7 @@ function WoodTable(props) {
                                 </TlaAddNew>
                             </>}
                             <TlaConfirm title={'Wood(s)'} btnText={'Delete'}
-                                        callBack={() => {
-                                            deleteWood(selectedRowKeys)
-                                                .then(() => {
-                                                    window.location.reload()
-                                                    TlaSuccess('Wood Deleted')
-                                                })
-                                        }}
+                                        callBack={() => remove(selectedRowKeys.join(','), () => setSelectedRowKeys([]))}
                                         showIcon={false}/>
                         </Space> : <></>
                 }
@@ -77,17 +78,14 @@ function WoodTable(props) {
                 <Column title="width" dataIndex={'width'}/>
                 <Column title="sheets" dataIndex={'sheets'}/>
                 <Column title="square meter" dataIndex={'square_meter'}/>
-                {/*<Column title="parcel" dataIndex={'parcel'}/>*/}
                 <Column title="Action" render={(value) => (
                     <Space>
                         <TlaEdit icon data={value} link={'/app/wood/form'} type={'text'}/>
-                        <TlaConfirm title={'Wood'} callBack={() => {
-                            deleteWood(value.id).then(() => TlaSuccess('Wood Deleted'))
-                        }}/>
+                        <TlaConfirm title={'Wood'} callBack={() => remove(value.id)}/>
                         <Button onClick={() => {
-                            printBarCode(value.id)
+                            printLabel(value.id).unwrap()
                                 .then(() => TlaSuccess('Label sent to the printer'))
-                                .catch((error) => TlaError(error.response?.data?.message ?? 'Label not printed'))
+                                .catch((err) => TlaError(errorMessage(err, 'Label not printed')))
                         }} title={'Print Barcode'} icon={<FiPrinter/>}/>
                     </Space>
                 )}/>
@@ -97,24 +95,9 @@ function WoodTable(props) {
 }
 
 WoodTable.propTypes = {
-    deleteWood: PropTypes.func,
     wood: PropTypes.object,
-    filter: PropTypes.object,
-    getWood: PropTypes.func,
-    // Loads a page of wood when the table is not on a pallet (the all-wood page).
-    loadWood: PropTypes.func,
-    displayAllNode: PropTypes.any,
-    printBarCode: PropTypes.func
+    loading: PropTypes.bool,
+    onPageChange: PropTypes.func.isRequired,
+    onRefresh: PropTypes.func,
+    filter: PropTypes.node,
 }
-
-const mapStateToProps = (state) => ({
-    filter: state.woodReducer.filter
-})
-
-const mapDispatchToProps = (dispatch) => ({
-    deleteWood: (id) => dispatch(handleDeleteWood(id)),
-    printBarCode: (id) => dispatch(handlePrintBarcode(id)),
-    getWood: (id) => dispatch(handleGetPalletWood(id))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(WoodTable)

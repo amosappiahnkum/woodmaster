@@ -1,5 +1,4 @@
 import React, {useState} from 'react'
-import {connect} from 'react-redux'
 import {Outlet} from 'react-router'
 import {Button, Col, Row, Space} from 'antd'
 import {FiPlus} from 'react-icons/fi'
@@ -81,4 +80,4 @@ PageWrapper.propTypes = {
     pageInfo: PropTypes.object
 }
 
-export default connect()(PageWrapper)
+export default PageWrapper

@@ -1,63 +1,43 @@
-import React, {useEffect, useState} from 'react'
-import PropTypes from 'prop-types'
-import {connect} from "react-redux";
-import {handleGetPalletStats} from "../../actions/pallet/Action";
 import {useParams} from "react-router";
 import {Spin} from "antd";
+import {useGetPalletStatsQuery} from "../../store/pallets-api";
+import {fresh} from "../../store/api";
+import LoadError from "../../commons/load-error";
+import RefreshButton from "../../commons/refresh-button";
 
-function PalletStats(props) {
-    const {getPalletStats, palletStats} = props
-    const [loading, setLoading] = useState(true)
+// Records per log/sub log. Reloaded each time the tab opens.
+export default function PalletStats() {
     const {id} = useParams()
-
-    useEffect(() => {
-        getPalletStats(id).then(() => {
-            setLoading(false)
-        })
-    }, [])
-
+    const {data: palletStats, error, isFetching, refetch} = useGetPalletStatsQuery(id, fresh)
 
     return (
         <div className={'mb-2 overflow-auto max-h-[400px]'}>
-            <Spin spinning={loading}>
+            {error && !isFetching && <LoadError what={'the stats'} error={error} onRetry={refetch}/>}
+            <Spin spinning={isFetching}>
                 {
-                    !loading &&
+                    palletStats &&
                     <>
                         <div className={'!flex !justify-between py-2 border-b font-bold'}>
                             <p>Log/Sub Log</p>
                             <p>Total</p>
                         </div>
                         {
-                            Object.keys(palletStats).length === 0 ? <>No Data</> :
-                                palletStats?.items.map((item) => {
-                                    return (
-                                        Object.keys(item).map((itm, index) => (
-                                            <div className={'!flex !justify-between py-2 border-b'} key={index}>
-                                                <p>{itm}</p>
-                                                <p>{item[itm][0]}</p>
-                                            </div>
-                                        ))
-                                    )
-                                })
+                            !palletStats?.items?.length ? <>No Data</> :
+                                palletStats.items.map((item) => (
+                                    Object.keys(item).map((itm, index) => (
+                                        <div className={'!flex !justify-between py-2 border-b'} key={`${itm}-${index}`}>
+                                            <p>{itm}</p>
+                                            <p>{item[itm][0]}</p>
+                                        </div>
+                                    ))
+                                ))
                         }
+                        <div className={'flex justify-center pt-2'}>
+                            <RefreshButton onClick={refetch} loading={isFetching}/>
+                        </div>
                     </>
                 }
             </Spin>
         </div>
     )
 }
-
-PalletStats.propTypes = {
-    palletStats: PropTypes.any,
-    getPalletStats: PropTypes.func,
-}
-
-const mapStateToProps = (state) => ({
-    palletStats: state.palletReducer.palletStats
-})
-
-const mapDispatchToProps = (dispatch) => ({
-    getPalletStats: (id) => dispatch(handleGetPalletStats(id))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(PalletStats)

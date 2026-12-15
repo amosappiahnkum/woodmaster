@@ -89,4 +89,20 @@ class WoodEntryTest extends TestCase
         $this->save(['pallet_log_id' => 999])->assertUnprocessable();
         $this->assertDatabaseCount('wood', 0);
     }
+
+    public function test_wood_filter_on_a_pallet_lists_only_that_pallets_wood(): void
+    {
+        $this->save()->assertCreated();
+        $other = PalletLog::create(['pallet_id' => DB::table('pallets')->insertGetId([
+            'pallet_number' => 'P-2', 'thickness' => '0.6', 'quality_id' => DB::table('qualities')->value('id'),
+            'species_id' => DB::table('species')->value('id'), 'user_id' => $this->user->id,
+            'created_at' => now(), 'updated_at' => now(),
+        ]), 'log_number' => 'L9', 'user_id' => $this->user->id]);
+        $this->save(['pallet_log_id' => $other->id])->assertCreated();
+
+        $this->actingAs($this->user, 'sanctum')->getJson('/api/pallet/woods/filter?'.http_build_query([
+            'palletId' => $this->log->pallet_id, 'pallet_log_id' => 'all',
+            'startDate' => now()->subDay()->toDateString(), 'endDate' => now()->toDateString(),
+        ]))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.log', 'L1');
+    }
 }

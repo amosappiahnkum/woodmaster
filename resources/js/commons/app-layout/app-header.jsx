@@ -1,22 +1,22 @@
 import { Affix, Dropdown, Space, Spin } from 'antd'
-import PropTypes from "prop-types";
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { FiChevronDown, FiInfo, FiLogOut } from "react-icons/fi";
-import { connect, useDispatch } from 'react-redux'
 import { Link } from "react-router-dom";
-import { logout } from '../../actions/logout/LogoutAction'
+import { logout, useMe } from '../../store/session-api'
+import { TlaError } from "../../utils/messages";
 import Logo from '../../assets/img/app-logo.png'
 
-function AppHeader({user}) {
-    const dispatch = useDispatch()
+export default function AppHeader() {
+    const {user} = useMe()
     const [loading, setLoading] = useState(false)
     const handleLogout = () => {
         setLoading(true)
-        dispatch(logout()).then(() => {
-            window.location.reload()
-            window.location.replace('/login')
-            setLoading(false)
-        })
+        logout()
+            .then(() => window.location.replace('/login'))
+            .catch(() => {
+                setLoading(false)
+                TlaError('Could not log out. Check the network connection and try again.')
+            })
     }
     const items = [
         {
@@ -60,12 +60,3 @@ function AppHeader({user}) {
     )
 }
 
-AppHeader.propTypes = {
-    user: PropTypes.object.isRequired
-}
-
-const mapStateToProps = (state) => ({
-    user: state.userReducer.loggedInUser
-})
-
-export default connect(mapStateToProps)(AppHeader)

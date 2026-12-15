@@ -1,18 +1,22 @@
-import React, {useState} from 'react'
-import PropTypes from 'prop-types'
+import {useState} from 'react'
 import {Col, Form, Input, Row, Spin} from 'antd'
-import {connect} from 'react-redux'
 import {useLocation} from "react-router-dom";
-import {handleMoveWood} from "../../actions/wood/Action";
+import {useParams} from "react-router";
 import TlaFormWrapper from "../../commons/tla-form-wrapper";
-import {handleGetPalletSubLogs} from "../../actions/pallet/Action";
 import TlaSelect from "../../commons/tla/TlaSelect";
 import SearchPallet from "../pallet/search-pallet";
+import {TlaError} from "../../utils/messages";
+import {useGetPalletLogsQuery, useLazyGetPalletSubLogsQuery} from "../../store/pallets-api";
+import {useMoveWoodMutation} from "../../store/wood-api";
+import {errorMessage} from "../../store/api";
 
-function MoveWoodForm(props) {
+export default function MoveWoodForm() {
     const location = useLocation()
-    const [loadingSubLogs, setLoadingSubLogs] = useState(false)
-    const {moveWood, getPalletSubLogs, palletLogs, palletSubLogs} = props
+    const {id} = useParams()
+    const {data: palletLogs = []} = useGetPalletLogsQuery(id)
+    const [getPalletSubLogs, subLogs] = useLazyGetPalletSubLogsQuery()
+    const palletSubLogs = subLogs.data ?? []
+    const [moveWood] = useMoveWoodMutation()
 
     const [disabled, setDisabled] = useState(true)
 
@@ -20,7 +24,7 @@ function MoveWoodForm(props) {
     const [form] = Form.useForm();
     let formValues = {
         id: 0,
-        ...state.data
+        ...state?.data
     }
 
     return (
@@ -32,19 +36,17 @@ function MoveWoodForm(props) {
             initialValues={formValues}
             onSubmit={moveWood}
             formTitle={`Move Wood(s)`}>
-            <Spin spinning={loadingSubLogs}>
+            <Spin spinning={subLogs.isFetching}>
                 <Row gutter={10}>
                     {
-                        state.data.sub_logs.length === 0 ?
+                        !state?.data?.sub_logs?.length ?
                             <>
                                 <Col span={8}>
                                     <TlaSelect onChange={(value) => {
-                                        setLoadingSubLogs(true)
-                                        getPalletSubLogs(value).then((res) => {
+                                        getPalletSubLogs(value).unwrap().then((list) => {
                                             form.resetFields(['sub_log'])
-                                            setDisabled(res.data.length === 0)
-                                            setLoadingSubLogs(false)
-                                        })
+                                            setDisabled(list.length === 0)
+                                        }).catch((error) => TlaError(errorMessage(error, 'Could not load the sub logs')))
                                     }}
                                                label={'Log'}
                                                name={'pallet_log_id'}
@@ -85,23 +87,3 @@ function MoveWoodForm(props) {
     )
 }
 
-MoveWoodForm.propTypes = {
-    moveWood: PropTypes.func.isRequired,
-    getPalletSubLogs: PropTypes.func.isRequired,
-    pallets: PropTypes.array.isRequired,
-    palletLogs: PropTypes.array.isRequired,
-    palletSubLogs: PropTypes.array.isRequired
-}
-
-const mapStateToProps = (state) => ({
-    pallets: state.palletReducer.pallets.data,
-    palletLogs: state.palletReducer.palletLogs,
-    palletSubLogs: state.palletReducer.palletSubLogs,
-})
-
-const mapDispatchToProps = (dispatch) => ({
-    moveWood: (payload) => dispatch(handleMoveWood(payload)),
-    getPalletSubLogs: (palletLogId) => dispatch(handleGetPalletSubLogs(palletLogId)),
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(MoveWoodForm)

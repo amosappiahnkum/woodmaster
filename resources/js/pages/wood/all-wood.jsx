@@ -1,48 +1,23 @@
-import React, {useEffect, useState} from 'react'
-import {Spin} from 'antd'
-import PropTypes from 'prop-types'
-import {connect} from "react-redux";
+import {useEffect, useState} from 'react'
 import {useOutletContext} from 'react-router'
-import {handleGetAllWoods} from "../../actions/wood/Action";
 import WoodTable from "./wood-table";
+import LoadError from "../../commons/load-error";
+import {useGetAllWoodQuery} from "../../store/wood-api";
+import {fresh} from "../../store/api";
 
-function AllWood (props) {
-    const { getWood, wood, filter } = props
-    const [loading, setLoading] = useState(true)
-    const { setPageInfo, setExtra } = useOutletContext();
+export default function AllWood() {
+    const [page, setPage] = useState(1)
+    const {data, error, isFetching, refetch} = useGetAllWoodQuery(page, fresh)
+    const {setPageInfo} = useOutletContext();
+
     useEffect(() => {
-        setPageInfo({ title: 'Wood', addLink: '/app/wood/form', buttonText: 'Wood' })
-
-        getWood(new URLSearchParams(filter)).then(() => {
-            setLoading(false)
-        })
+        setPageInfo({title: 'Wood', addLink: '/app/wood/form', buttonText: 'Wood'})
     }, [])
 
     return (
         <div className={'pb-10'}>
-            {/*<FilterWood/>*/}
-            <Spin spinning={loading}>
-                <WoodTable wood={wood} loadWood={getWood}/>
-            </Spin>
+            {error && !isFetching && <LoadError what={'the wood records'} error={error} onRetry={refetch}/>}
+            <WoodTable wood={data} loading={isFetching} onPageChange={setPage} onRefresh={refetch}/>
         </div>
     )
 }
-
-AllWood.propTypes = {
-    pageInfo: PropTypes.object,
-    getWood: PropTypes.func,
-    wood: PropTypes.object,
-    filter: PropTypes.object,
-}
-
-const mapStateToProps = (state) => ({
-    // The list; woodReducer.wood is the single record the edit form uses.
-    wood: state.woodReducer.woods,
-    filter: state.woodReducer.filter,
-})
-
-const mapDispatchToProps = (dispatch) => ({
-    getWood: (payload) => dispatch(handleGetAllWoods(payload))
-})
-
-export default connect(mapStateToProps, mapDispatchToProps)(AllWood)

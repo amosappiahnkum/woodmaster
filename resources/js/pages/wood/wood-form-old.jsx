@@ -1,14 +1,13 @@
-import React, {useEffect, useRef} from 'react'
-import PropTypes from 'prop-types'
+import {useEffect, useRef} from 'react'
 import {Checkbox, Col, Form, Input, InputNumber, Row} from 'antd'
-import {connect} from 'react-redux'
 import {useLocation} from "react-router-dom";
-import {handleAddWood, handleUpdateWood} from "../../actions/wood/Action";
 import TlaFormWrapper from "../../commons/tla-form-wrapper";
+import {useUpdateWoodMutation} from "../../store/wood-api";
 
-function WoodFormOld(props) {
+// Edit dialog for one wood record (the edit button in the wood tables).
+export default function WoodFormOld() {
     const location = useLocation()
-    const {addWood, updateWood} = props
+    const [updateWood] = useUpdateWoodMutation()
     const lengthInputRef = useRef(null)
     const widthInputRef = useRef(null)
     const sheetsInputRef = useRef(null)
@@ -19,7 +18,7 @@ function WoodFormOld(props) {
         id: 0,
         print_barcode: true,
         parcel: 'NULL',
-        ...state.data
+        ...state?.data
     }
 
     useEffect(() => {
@@ -37,7 +36,7 @@ function WoodFormOld(props) {
             nextPage={'/app/wood/form'}
             width={520}
             initialValues={formValues}
-            onSubmit={formValues.id === 0 ? addWood : updateWood}
+            onSubmit={updateWood}
             formTitle={`${(formValues.id === 0 ? "New" : "Edit")} Wood`}>
             <Row gutter={10}>
                 <Col span={8}>
@@ -132,15 +131,3 @@ function WoodFormOld(props) {
     )
 }
 
-WoodFormOld.propTypes = {
-    addWood: PropTypes.func.isRequired,
-    updateWood: PropTypes.func.isRequired
-}
-
-
-const mapDispatchToProps = (dispatch) => ({
-    addWood: (payload) => dispatch(handleAddWood(payload)),
-    updateWood: (payload) => dispatch(handleUpdateWood(payload))
-})
-
-export default connect(null, mapDispatchToProps)(WoodFormOld)
