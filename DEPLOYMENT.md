@@ -69,6 +69,7 @@ You don't need PHP, Composer or Node on the server: everything is in the image.
 | Code, built JS/CSS | Docker image `woodmaster:latest` (`woodmaster:previous` is the last version) |
 | Settings (IP, DB password, printer) | `.env` in the app folder |
 | Uploads, logs | `storage/` (or `STORAGE_PATH`) |
+| Pallet reports already made (PDF, Excel) | `storage/app/reports`: rebuilt by itself when a pallet changes; safe to delete |
 | Database backups | `backups/` in the app folder |
 | Database | MySQL on the host |
 
@@ -81,7 +82,7 @@ You don't need PHP, Composer or Node on the server: everything is in the image.
 | Logs | `docker compose logs -f app` and `storage/logs/laravel.log` |
 | Artisan | `docker compose exec app gosu www-data php artisan <command>` |
 | Migration status | `docker compose exec app gosu www-data php artisan migrate:status` |
-| Enable the e-mail queue worker | `docker compose --profile worker up -d` |
+| Queue worker | Not needed: nothing uses the queue now. (`docker compose --profile worker up -d` if that changes.) |
 | Stop | `docker compose down` |
 
 ## Local development

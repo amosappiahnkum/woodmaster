@@ -29,8 +29,8 @@ services:
       CONTAINER_ROLE: app
       APP_PORT: ${APP_PORT:-80}
 
-  # Queue worker for e-mail jobs (QUEUE_CONNECTION=database). Off by default;
-  # enable with: docker compose --profile worker up -d
+  # Queue worker (QUEUE_CONNECTION=database). Nothing uses the queue at the moment, so it is
+  # off; enable with: docker compose --profile worker up -d
   queue:
     <<: *app
     profiles: ["worker"]
