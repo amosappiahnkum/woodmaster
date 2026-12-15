@@ -1,22 +1,37 @@
 /*
- * Same order as with Tailwind 3 + Bootstrap 4, and unlayered like their CSS was, so
- * antd, the app's CSS and Tailwind keep competing by specificity and source order:
- * antd's styles (injected at the top of <head>), antd's reset, the app's CSS,
- * Tailwind 3's reset, component styles, utilities, then the antd tweaks.
- * (In cascade layers, antd's styles would override every Tailwind class, or the reverse.)
- *
- * tla-modal.css keeps its own "@layer component", which gives it the lowest priority,
- * as it always had.
+ * Tailwind for layout and the login pages; antd draws the controls (its colours and
+ * sizes are set once in resources/js/theme.js). antd's styles are not in a layer, so
+ * they win over Tailwind classes on antd components: style those through the theme.
  */
-@import "tailwindcss/theme.css" layer(theme);
-@import "antd/dist/reset.css";
-@import "./bootstrap-compat.css";
-@import "./app-voting.css";
-@import "../js/assets/css/tla-modal.css";
-@import "./preflight-v3.css";
-@import "./components.css";
-@import "tailwindcss/utilities.css";
-@import "./overrides.css";
+@import "tailwindcss";
 
-/* Colours and breakpoints (primary-700 etc.) still come from the JS config. */
-@config "../../tailwind.config.js";
+@theme {
+    --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Same values as theme.js. */
+    --color-ink: #1c1917;
+    --color-muted: #6b6560;
+    --color-line: #e7e5e4;
+    --color-canvas: #f5f5f3;
+    --color-accent: #2f5d4b;
+    --color-accent-soft: #edf3ef;
+}
+
+@layer base {
+    html {
+        color: var(--color-ink);
+        background: var(--color-canvas);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* Figures line up in columns. */
+    table,
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+/* Clickable table rows (pallets list). */
+.row-link {
+    cursor: pointer;
+}

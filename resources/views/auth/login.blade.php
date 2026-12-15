@@ -1,28 +1,18 @@
 @extends('layouts.login')
+@section('heading', 'Sign in')
+@section('intro', 'Use the username and password you were given.')
+
 @section('content')
     <form method="POST" action="{{ route('login') }}">
         @csrf
-        <div class="auth-input-group mb-2 flex">
-            <label for="username" class="sr-only">Username</label>
-            <span class="auth-addon"><i class="fa fa-user"></i></span>
-            <input id="username" placeholder="Enter your username" type="text" class="auth-input"
-                   name="username" value="{{ old('username') }}" required autocomplete="username" autofocus>
-        </div>
+        <x-auth.field name="username" label="Username" :value="old('username')" required autocomplete="username" autofocus/>
+        <x-auth.field name="password" label="Password" type="password" required autocomplete="current-password"/>
 
-        <div class="auth-input-group mb-2 flex">
-            <label for="password" class="sr-only">Password</label>
-            <span class="auth-addon"><i class="fa fa-lock" style="font-size: 22px"></i></span>
-            <input id="password" placeholder="Enter your password" type="password" class="auth-input"
-                   name="password" required autocomplete="current-password">
-        </div>
+        <label class="mb-6 flex items-center gap-2 text-sm text-stone-600">
+            <input type="checkbox" class="size-4 accent-accent" name="remember" {{ old('remember') ? 'checked' : '' }}>
+            {{ __('Remember me') }}
+        </label>
 
-        <div class="mt-6 mb-4.5 flex items-center gap-2 text-left">
-            <input type="checkbox" class="size-4" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-            <label class="mb-0" for="remember">{{ __('Remember Me') }}</label>
-        </div>
-
-        <button type="submit" class="auth-button btn btn-primary mb-4 w-full px-4 py-2 uppercase">
-            {{ __('Login') }}
-        </button>
+        <x-auth.button>{{ __('Sign in') }}</x-auth.button>
     </form>
 @endsection

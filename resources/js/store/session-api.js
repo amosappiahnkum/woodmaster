@@ -23,6 +23,9 @@ export const {useGetMeQuery, useGetCommonsQuery} = sessionApi
 // The logged-in user, from the copy loaded at start-up (no extra request).
 export const useMe = () => useGetMeQuery().data ?? noUser
 
+// Whether the logged-in user has a permission (e.g. 'add-pallet').
+export const useCan = (permission) => useMe().permissions.includes(permission)
+
 export const useCommons = () => {
     const {data, ...rest} = useGetCommonsQuery()
     return {

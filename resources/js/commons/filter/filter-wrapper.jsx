@@ -1,7 +1,6 @@
 import PropTypes from 'prop-types'
-import {Button, Card, Form} from "antd";
-import {FiFilter} from "react-icons/fi";
-import dayjs from "dayjs";
+import {Button, Form} from 'antd'
+import dayjs from 'dayjs'
 
 const dateFormat = 'YYYY-MM-DD'
 
@@ -9,31 +8,32 @@ const dateFormat = 'YYYY-MM-DD'
 export const dateRange = ({startDate, endDate}) =>
     startDate ? [dayjs(startDate, dateFormat), dayjs(endDate, dateFormat)] : []
 
+// Turns the form's `date` range into startDate/endDate text (null when empty).
+export const withDates = ({date, ...values}) => ({
+    ...values,
+    startDate: date?.length ? dayjs(date[0]).format(dateFormat) : null,
+    endDate: date?.length ? dayjs(date[1]).format(dateFormat) : null,
+})
+
 /**
- * Filter card. On "Filter", calls onFilter with the form's values, the date range as
- * startDate/endDate text (null when empty). The list shows the loading.
+ * One row of filter fields with Apply and Clear. `initialValue` is the filter in use
+ * (with `date` as a range), `empty` the filter Clear goes back to.
  */
-function FilterWrapper({onFilter, loading, children, initialValue}) {
+export default function FilterWrapper({onFilter, loading, children, initialValue, empty}) {
     const [form] = Form.useForm()
 
-    const onFinish = ({date, ...values}) => {
-        const range = date?.length ? date : null
-        onFilter({
-            ...values,
-            startDate: range ? dayjs(range[0]).format(dateFormat) : null,
-            endDate: range ? dayjs(range[1]).format(dateFormat) : null,
-        })
-    }
-
     return (
-        <Form form={form} onFinish={onFinish} layout={'vertical'} initialValues={initialValue}>
-            <Card title={'Filter'} size={'small'} extra={[
-                <Button key={'filter'} icon={<FiFilter/>} loading={loading} htmlType={'submit'} type={'primary'}>
-                    &nbsp;Filter
-                </Button>
-            ]}>
-                {children}
-            </Card>
+        <Form form={form} layout={'inline'} initialValues={initialValue} onFinish={(values) => onFilter(withDates(values))}
+              className={'!gap-y-2 [&_.ant-form-item]:!me-2'}>
+            {children}
+            <div className={'flex gap-2'}>
+                <Button htmlType={'submit'} type={'primary'} ghost loading={loading}>Apply</Button>
+                {empty &&
+                    <Button type={'text'} onClick={() => {
+                        form.setFieldsValue({...empty, date: []})
+                        onFilter(empty)
+                    }}>Clear</Button>}
+            </div>
         </Form>
     )
 }
@@ -43,6 +43,5 @@ FilterWrapper.propTypes = {
     loading: PropTypes.bool,
     children: PropTypes.any,
     initialValue: PropTypes.object,
+    empty: PropTypes.object,
 }
-
-export default FilterWrapper

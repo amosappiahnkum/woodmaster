@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {Button, Popconfirm} from 'antd'
-import {FiSettings} from 'react-icons/fi'
+import {LuSettings2} from 'react-icons/lu'
 import api from '../../utils/api'
 import {TlaError, TlaSuccess} from '../../utils/messages'
 import {errorMessage} from '../../store/api'
@@ -26,7 +26,7 @@ export default function CalibratePrinterButton() {
             description={'Do this after loading a new roll or clearing a jam. The printer feeds a few blank labels.'}
             okText={'Calibrate'}
             onConfirm={calibrate}>
-            <Button loading={loading} icon={<FiSettings/>}>Calibrate printer</Button>
+            <Button loading={loading} icon={<LuSettings2/>}>Calibrate printer</Button>
         </Popconfirm>
     )
 }

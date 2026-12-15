@@ -74,6 +74,11 @@ class PalletController extends Controller
             ]);
         });
 
+        // The overview shows the newest pallets.
+        if ($request->query('sort') === 'latest') {
+            return PalletResource::collection($pallets->latest('id')->paginate(6));
+        }
+
         return PalletResource::collection($pallets->orderBy('pallet_number')->paginate(200));
     }
 

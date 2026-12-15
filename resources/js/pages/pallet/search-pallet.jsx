@@ -1,44 +1,32 @@
-import {Form} from 'antd'
+import {useRef, useState} from 'react'
 import PropTypes from 'prop-types'
-import {useLazySearchPalletsQuery} from "../../store/pallets-api";
-import SearchItems from "../../components/commons/form/search";
-import { withDefaults } from '../../utils/index'
+import {Form, Select} from 'antd'
+import {LuSearch} from 'react-icons/lu'
+import {useLazySearchPalletsQuery} from '../../store/pallets-api'
 
-export default function SearchPallet(props) {
-    props = withDefaults(props, defaultProps)
-    const {form, label} = props
-    const [searchPallets] = useLazySearchPalletsQuery()
-    // SearchItems expects {data}; a failed search simply finds nothing.
-    const getPallets = (text) => searchPallets(text).unwrap()
-        .then((data) => ({data}))
-        .catch(() => ({data: []}))
+// Pick a pallet by typing part of its number (searched on the server).
+export default function SearchPallet({label = 'Pallet'}) {
+    const [search, {data = [], isFetching}] = useLazySearchPalletsQuery()
+    const [typed, setTyped] = useState('')
+    const timer = useRef(null)
+
+    const onSearch = (text) => {
+        setTyped(text)
+        clearTimeout(timer.current)
+        // A failed search simply finds nothing.
+        if (text) timer.current = setTimeout(() => search(text).catch(() => null), 300)
+    }
+
     return (
-        <Form.Item
-            name="pallet_id"
-            label={label}
-            rules={[
-                {
-                    required: true,
-                    message: `${label} is Required`,
-                },
-            ]}>
-            <SearchItems search={getPallets} displayField={'pallet_number'}
-                         text={'Pallet Number'}
-                         onChangeCallback={({id}) => {
-                             form.setFieldsValue({
-                                 pallet_id: id
-                             })
-                         }}/>
+        <Form.Item name={'pallet_id'} label={label} rules={[{required: true, message: `${label} is required`}]}>
+            <Select showSearch filterOption={false} onSearch={onSearch} loading={isFetching}
+                    placeholder={'Type a pallet number'} suffixIcon={<LuSearch/>}
+                    notFoundContent={typed && !isFetching ? 'No pallet found' : null}
+                    options={typed ? data.map(({id, pallet_number}) => ({value: id, label: pallet_number})) : []}/>
         </Form.Item>
     )
 }
 
-const defaultProps = {
-    label: 'Pallet'
-}
-
 SearchPallet.propTypes = {
-    form: PropTypes.any.isRequired,
     label: PropTypes.string,
 }
-

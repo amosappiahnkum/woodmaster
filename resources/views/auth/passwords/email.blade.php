@@ -1,19 +1,13 @@
 @extends('layouts.login')
+@section('title', 'Reset password')
+@section('heading', 'Reset your password')
+@section('intro', 'We will e-mail you a link to choose a new password.')
 
 @section('content')
     <form method="POST" action="{{ route('password.email') }}">
         @csrf
-
-        <div class="mb-4 text-left">
-            <label for="email">{{ __('E-Mail Address') }}</label>
-            <input placeholder="Enter your email address" id="email" type="email" class="auth-input"
-                   name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
-        </div>
-
-        <button type="submit" class="auth-button btn btn-primary mb-2 w-full px-4 py-2">
-            {{ __('Send Password Reset Link') }}
-        </button>
-
-        <a href="/">{{ __('Login Here') }}</a>
+        <x-auth.field name="email" label="E-mail address" type="email" :value="old('email')" required autocomplete="email" autofocus/>
+        <x-auth.button>{{ __('Send the reset link') }}</x-auth.button>
+        <a href="/" class="mt-4 block text-center text-sm text-accent hover:underline">{{ __('Back to sign in') }}</a>
     </form>
 @endsection

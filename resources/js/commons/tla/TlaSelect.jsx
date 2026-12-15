@@ -1,55 +1,32 @@
-import React from 'react'
 import PropTypes from 'prop-types'
 import {Form, Select} from 'antd'
 
-const TlaSelect = (props) => {
-    const {options, optionKey, label, name, required, hasAll, onChange, disabled} = props
+/**
+ * Select in a form. `optionKey`: the field shown ('self' for a plain list of strings);
+ * the value is the option's id. `hasAll` adds "All" (value 'all') for filters.
+ */
+export default function TlaSelect({options = [], optionKey, label, name, required = false, hasAll = false, onChange, disabled, size}) {
+    const items = options.map((option) => optionKey === 'self'
+        ? {value: option, label: option}
+        : {value: parseInt(option.id), label: option[optionKey]})
 
     return (
-        <Form.Item
-            label={label}
-            name={name}
-            rules={[
-                {
-                    required: required,
-                    message: 'Required'
-                }
-            ]}>
-            <Select size={'large'}
-                    disabled={disabled}
-                    onChange={onChange}
-                    placeholder="Select"
-                    filterOption={(input, option) => option.children.toLowerCase().includes(input.toLowerCase())}
-                    showSearch>
-                {hasAll && <Select.Option value={'all'}>All</Select.Option>}
-                {
-                    options.map((option) => (
-                        <Select.Option
-                            key={option.id || option.name || option}
-                            value={optionKey === "self" ? option : parseInt(option.id)}>
-                            {optionKey === "self" ? option : option[optionKey]}
-                        </Select.Option>
-                    ))
-                }
-            </Select>
+        <Form.Item label={label} name={name} rules={[{required, message: 'Required'}]}>
+            <Select size={size} disabled={disabled} onChange={onChange} placeholder={'Select'} showSearch
+                    optionFilterProp={'label'}
+                    options={hasAll ? [{value: 'all', label: 'All'}, ...items] : items}/>
         </Form.Item>
     )
-}
-TlaSelect.propTypes = {
-    required: false,
-    hasAll: false,
-    disabled: false,
 }
 
 TlaSelect.propTypes = {
     label: PropTypes.string,
     hasAll: PropTypes.bool,
-    optionKey: PropTypes.node,
+    optionKey: PropTypes.string,
     required: PropTypes.bool,
     name: PropTypes.string,
     onChange: PropTypes.func,
     disabled: PropTypes.bool,
-    options: PropTypes.array
+    options: PropTypes.array,
+    size: PropTypes.string,
 }
-
-export default TlaSelect

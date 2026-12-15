@@ -105,4 +105,17 @@ class WoodEntryTest extends TestCase
             'startDate' => now()->subDay()->toDateString(), 'endDate' => now()->toDateString(),
         ]))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.log', 'L1');
     }
+
+    public function test_overview_lists_the_newest_pallets_first(): void
+    {
+        $newer = DB::table('pallets')->insertGetId(['pallet_number' => 'A-0', 'thickness' => '0.6',
+            'quality_id' => DB::table('qualities')->value('id'), 'species_id' => DB::table('species')->value('id'),
+            'user_id' => $this->user->id, 'created_at' => now(), 'updated_at' => now()]);
+
+        // Sorted by number it would come first anyway; newest first it must too, P-1 after it.
+        $this->actingAs($this->user, 'sanctum')->getJson('/api/pallets?sort=latest')->assertOk()
+            ->assertJsonPath('data.0.id', $newer)
+            ->assertJsonPath('data.1.pallet_number', 'P-1')
+            ->assertJsonPath('meta.per_page', 6);
+    }
 }

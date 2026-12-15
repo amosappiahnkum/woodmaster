@@ -9,10 +9,10 @@ export default function LoadError({error, what, onRetry, retrying}) {
         <Alert
             type={'error'}
             showIcon
-            className={'!my-2'}
-            message={`Could not load ${what}.`}
+            className={'!mb-4'}
+            title={`Could not load ${what}.`}
             description={errorMessage(error, 'The server had a problem. Try again in a moment.')}
-            action={onRetry && <Button onClick={onRetry} loading={retrying}>Try again</Button>}/>
+            action={onRetry && <Button size={'small'} onClick={onRetry} loading={retrying}>Try again</Button>}/>
     )
 }
 

@@ -1,25 +1,12 @@
-import { notification } from 'antd'
+import {message, notification} from 'antd'
 
-export const TlaSuccess = (msg = null) => (
-    notification.success({
-        message: 'Success',
-        description: msg,
-        placement: "top",
-    })
-)
+// Top right, clear of the record entry row; at most three at a time.
+notification.config({placement: 'topRight', maxCount: 3})
+message.config({maxCount: 1})
 
-export const TlaWarning = (msg = null) => (
-    notification.warning({
-        message: 'Warning',
-        description: msg,
-        placement: "top",
-    })
-)
+const show = (type, title, description) => notification[type]({title, description, duration: 6})
 
-export const TlaError = (msg = null) => (
-    notification.warning({
-        message: 'Error',
-        description: msg,
-        placement: "top",
-    })
-)
+// A short confirmation that does not cover the form.
+export const TlaSuccess = (msg = null) => message.success(msg ?? 'Saved', 2)
+export const TlaWarning = (msg = null) => show('warning', 'Warning', msg)
+export const TlaError = (msg = null) => show('error', 'Error', msg)

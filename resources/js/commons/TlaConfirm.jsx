@@ -1,76 +1,29 @@
-import Exclamation from '../assets/img/exclamation.svg'
-import { Button, Modal } from 'antd'
-import React from 'react'
-import { FiTrash2 } from 'react-icons/fi'
-import { createGlobalStyle } from 'styled-components'
 import PropTypes from 'prop-types'
-import { withDefaults } from '../utils/index'
+import {Button, Modal, Tooltip} from 'antd'
+import {LuTrash2} from 'react-icons/lu'
 
-const GlobalStyles = createGlobalStyle`
-  .tla-delete-confirm .ant-modal-content{
-    border-radius: 10px !important;
-    width: 400px;
-  }
+// Delete button that asks first. `title` names what is deleted ("Pallet", "log L2 ...").
+export default function TlaConfirm({title = '', callBack, btnText = '', showIcon = true}) {
+    const confirm = () => Modal.confirm({
+        title: `Delete ${title}?`,
+        content: 'This cannot be undone.',
+        okText: 'Delete',
+        okButtonProps: {danger: true},
+        cancelText: 'Cancel',
+        icon: null,
+        onOk: callBack,
+    })
 
-  .tla-delete-confirm .ant-modal-content{
-    text-align: center !important;
-    font-family: var(--Popins) !important;
-    font-weight: 500 !important;
-    font-size: 18px !important;
-  }
-  .tla-delete-confirm .ant-modal-confirm-btns {
-    margin-top: 24px;
-    text-align: right;
-    display: flex;
-    justify-content: space-between;
-  }
-  .confirm-delete-btn, .confirm-delete-btn:hover {
-    background-color: #D92D20 !important;
-    border: solid 1px #D92D20 !important;
-  }
-`
-
-
-
-const TlaConfirm = (props) => {
-    props = withDefaults(props, defaultProps)
-    const { title, callBack, btnText, showIcon } = props
-    const confirm = () => {
-        Modal.confirm({
-            title: '',
-            icon: <img className={'mx-auto'} src={Exclamation} alt={'Confirm'}/>,
-            content: `Do you want to delete ${title}?`,
-            okText: 'Delete',
-            cancelText: 'Cancel',
-            className: 'tla-delete-confirm',
-            okButtonProps: {
-                className: 'btn confirm-delete-btn',
-                danger: true,
-                size: 'large',
-                block: true
-            },
-            cancelButtonProps: {
-                className: 'btn',
-                size: 'large',
-                block: true
-            },
-            onOk: callBack
-        });
-    };
-    return (
-        <>
-            <GlobalStyles/>
-            <Button title={'Delete'} danger onClick={confirm} icon={showIcon && <FiTrash2 className={'icon'}/>}>
-                {btnText}
-            </Button>
-        </>
+    const button = (
+        <Button danger={Boolean(btnText)} type={btnText ? 'default' : 'text'} size={btnText ? 'middle' : 'small'} onClick={(e) => {
+            e.stopPropagation()
+            confirm()
+        }}
+                aria-label={'Delete'} icon={showIcon && <LuTrash2 className={btnText ? '' : 'text-stone-500'}/>}>
+            {btnText}
+        </Button>
     )
-};
-
-const defaultProps = {
-    title: '',
-    btnText: '',
-    showIcon: true,
+    return btnText ? button : <Tooltip title={'Delete'}>{button}</Tooltip>
 }
 
 TlaConfirm.propTypes = {
@@ -79,5 +32,3 @@ TlaConfirm.propTypes = {
     callBack: PropTypes.func,
     showIcon: PropTypes.bool,
 }
-
-export default TlaConfirm;

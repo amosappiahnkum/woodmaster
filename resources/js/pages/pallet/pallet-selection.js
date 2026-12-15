@@ -1,5 +1,5 @@
 /**
- * The sub log typed in Pallet Info is remembered per pallet, so it survives a page
+ * The sub log typed on a pallet page is remembered per pallet, so it survives a page
  * refresh but never carries over to another pallet (or another tab's pallet).
  *
  * The selected log is not stored: like before, a pallet opens on its latest log.

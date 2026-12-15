@@ -1,5 +1,5 @@
 @extends('errors::minimal')
 
-@section('title', __('Service Unavailable'))
+@section('title', __('WoodMaster is being updated. Try again in a minute.'))
 @section('code', '503')
-@section('message', __('Service Unavailable'))
+@section('message', __('WoodMaster is being updated. Try again in a minute.'))

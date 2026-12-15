@@ -1,42 +1,38 @@
-import {useEffect, useState} from 'react'
-import {Empty, Space, Table} from 'antd'
-import TlaTableWrapper from "../../commons/table/tla-table-wrapper";
-import {useOutletContext} from 'react-router'
-import TlaEdit from "../../commons/tla-edit";
-import LoadError from "../../commons/load-error";
-import RefreshButton from "../../commons/refresh-button";
-import {useGetSpeciesQuery} from "../../store/species-api";
-import {fresh} from "../../store/api";
+import {useState} from 'react'
+import {Button, Table} from 'antd'
+import {Link, useLocation} from 'react-router-dom'
+import {LuPlus} from 'react-icons/lu'
+import PageHeader from '../../commons/page-header'
+import TlaTableWrapper from '../../commons/table/tla-table-wrapper'
+import TlaEdit from '../../commons/tla-edit'
+import LoadError from '../../commons/load-error'
+import {useCan} from '../../store/session-api'
+import {useGetSpeciesQuery} from '../../store/species-api'
+import {fresh} from '../../store/api'
 
 const {Column} = Table
 
 export default function AllSpecies() {
+    const location = useLocation()
+    const canAdd = useCan('add-pallet')
     const [page, setPage] = useState(1)
-    const {data: species, error, isLoading, isFetching, refetch} = useGetSpeciesQuery(page, fresh)
-    const {setPageInfo} = useOutletContext();
-    const data = species?.data ?? []
-
-    useEffect(() => {
-        setPageInfo({title: 'Species', addLink: '/app/species/form', buttonText: 'Species'})
-    }, [])
+    const {data: species, error, isFetching, refetch} = useGetSpeciesQuery(page, fresh)
 
     return (
-        <div className={'pb-10'}>
+        <>
+            <PageHeader title={'Species'} description={'The wood species a pallet can be made of.'}
+                        actions={canAdd &&
+                            <Link to={'/app/species/form'} state={{background: location}}>
+                                <Button type={'primary'} icon={<LuPlus/>}>New species</Button>
+                            </Link>}/>
             {error && !isFetching && <LoadError what={'the species'} error={error} onRetry={refetch}/>}
-            {!isLoading && !error && data.length === 0 ?
-                <div className={'bg-white p-4'}>
-                    <Empty description={'No species'}/>
-                    <div className={'flex justify-center'}><RefreshButton onClick={refetch} loading={isFetching}/></div>
-                </div> :
-                <TlaTableWrapper data={data} meta={species?.meta} loading={isFetching}
-                                 onPageChange={setPage} onRefresh={refetch}>
-                    <Column title="Name" dataIndex={'name'}/>
-                    <Column title="Action" render={(value) => (
-                        <Space>
-                            <TlaEdit icon data={value} link={'form'} type={'text'}/>
-                        </Space>
-                    )}/>
-                </TlaTableWrapper>}
-        </div>
+            <div className={'max-w-2xl'}>
+                <TlaTableWrapper data={species?.data} meta={species?.meta} loading={isFetching}
+                                 onPageChange={setPage} onRefresh={refetch} empty={'No species yet'}>
+                    <Column title={'Name'} dataIndex={'name'} render={(v) => <span className={'font-medium'}>{v}</span>}/>
+                    <Column width={64} align={'right'} render={(value) => <TlaEdit data={value} link={'/app/species/form'}/>}/>
+                </TlaTableWrapper>
+            </div>
+        </>
     )
 }

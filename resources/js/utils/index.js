@@ -1,18 +1,8 @@
-import dayjs from "dayjs";
-
-export const capitalize = (word) => {
-    return word.replace(/(^\w{1})|(\s+\w{1})/g, letter => letter.toUpperCase())
-}
-
+// "Kwame Mensah" -> "KM", "Ama" -> "A".
 export const getInitials = (name) => {
-    if (name === '' || name === null) {
-        return 'N/A'
-    }
-    // eslint-disable-next-line prefer-regex-literals
-    const rgx = new RegExp(/(\p{L}{1})\p{L}+/, 'gu')
-
-    const initials = [...name.matchAll(rgx)] || []
-    return ((initials.shift()?.[1] || '') + (initials.pop()?.[1] || '')).toUpperCase()
+    const words = (name ?? '').trim().split(/\s+/).filter(Boolean)
+    if (words.length === 0) return '?'
+    return (words[0][0] + (words.length > 1 ? words.at(-1)[0] : '')).toUpperCase()
 }
 
 export const completeExport = (data, filename = 'report') => {
@@ -37,10 +27,6 @@ export const completeExport = (data, filename = 'report') => {
         document.body.appendChild(link)
         link.click()
     }
-}
-
-export const formatDate = (date) => {
-    return dayjs(date).format('MMM Do YY')
 }
 
 export const thicknesses = [
