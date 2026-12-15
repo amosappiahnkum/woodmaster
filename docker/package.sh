@@ -30,7 +30,8 @@ echo "$VERSION" > "$OUT/VERSION"
 TAR="dist/woodmaster-deploy-$VERSION.tar"
 # Files only (no "./" entry), so extracting does not change the app folder's permissions.
 # No macOS extras ("._" files, extended attributes): Linux tar warns about them.
-COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata --format ustar -cf "$TAR" -C "$OUT" $(ls -A "$OUT")
+# Owner root: extracted with sudo, the files would otherwise belong to the Mac's user id.
+COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata --format ustar --uid 0 --gid 0 --uname root --gname root -cf "$TAR" -C "$OUT" $(ls -A "$OUT")
 echo
 echo "Package: $TAR ($(du -h "$TAR" | cut -f1))"
 echo "On the server, in the app folder (next to .env):"

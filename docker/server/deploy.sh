@@ -40,6 +40,8 @@ if [ ! -f .env ]; then
 fi
 command -v docker >/dev/null || fail "Docker is not installed."
 docker compose version >/dev/null 2>&1 || fail "The Docker compose plugin is not installed (docker compose)."
+docker info >/dev/null 2>&1 || fail "$(whoami) may not use Docker. Run it as: sudo ./deploy.sh
+       (or once: sudo usermod -aG docker $(whoami), then log out and back in)."
 
 # ---------------------------------------------------------------- .env
 step "Checking .env"

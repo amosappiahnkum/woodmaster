@@ -9,6 +9,7 @@ cd "$(dirname "$(readlink -f "$0")")"
 fail() { printf '\033[31mERROR: %s\033[0m\n' "$*"; exit 1; }
 env_get() { grep -E "^[[:space:]]*$1[[:space:]]*=" .env | head -n1 | cut -d= -f2- | tr -d '\r' | sed -E "s/^[[:space:]]+//; s/[[:space:]]+\$//; s/^[\"'](.*)[\"']\$/\1/"; }
 
+docker info >/dev/null 2>&1 || fail "$(whoami) may not use Docker. Run it as: sudo ./rollback.sh"
 docker image inspect woodmaster:previous >/dev/null 2>&1 \
     || fail "No previous version kept on this server (woodmaster:previous)."
 
